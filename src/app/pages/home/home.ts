@@ -81,13 +81,62 @@ const GO_TYPES = new Set([
   'error',
 ]);
 
-function tokenizeGoLine(line: string): CodeToken[] {
-  const trimmed = line.trimStart();
-  if (trimmed.startsWith('//sigo:') || trimmed.startsWith('//go:')) {
-    return [{ text: line, kind: 'dir' }];
-  }
-  if (trimmed.startsWith('//')) {
-    return [{ text: line, kind: 'cmt' }];
+function tokenizeGoCode(code: string): CodeToken[][] {
+  let inRawString = false;
+  return code.split('\n').map((line) => {
+    const tokens: CodeToken[] = [];
+    let pos = 0;
+
+    while (pos < line.length) {
+      if (inRawString) {
+        const end = line.indexOf('`', pos);
+        if (end === -1) {
+          tokens.push({ text: line.slice(pos), kind: 'str' });
+          pos = line.length;
+        } else {
+          tokens.push({ text: line.slice(pos, end + 1), kind: 'str' });
+          pos = end + 1;
+          inRawString = false;
+        }
+        continue;
+      }
+
+      const rest = line.slice(pos);
+      const tick = rest.indexOf('`');
+      const segment = tick === -1 ? rest : rest.slice(0, tick);
+
+      if (segment.length > 0) {
+        tokens.push(...tokenizeGoSegment(segment, pos === 0));
+      }
+
+      if (tick === -1) {
+        pos = line.length;
+      } else {
+        const closeTick = rest.indexOf('`', tick + 1);
+        if (closeTick === -1) {
+          tokens.push({ text: rest.slice(tick), kind: 'str' });
+          inRawString = true;
+          pos = line.length;
+        } else {
+          tokens.push({ text: rest.slice(tick, closeTick + 1), kind: 'str' });
+          pos += closeTick + 1;
+        }
+      }
+    }
+
+    return tokens.length > 0 ? tokens : [{ text: ' ', kind: 'plain' }];
+  });
+}
+
+function tokenizeGoSegment(line: string, atLineStart: boolean): CodeToken[] {
+  if (atLineStart) {
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith('//sigo:') || trimmed.startsWith('//go:')) {
+      return [{ text: line, kind: 'dir' }];
+    }
+    if (trimmed.startsWith('//')) {
+      return [{ text: line, kind: 'cmt' }];
+    }
   }
 
   const tokens: CodeToken[] = [];
@@ -124,7 +173,7 @@ function tokenizeGoLine(line: string): CodeToken[] {
     tokens.push({ text: line.slice(lastIndex), kind: 'plain' });
   }
 
-  return tokens.length > 0 ? tokens : [{ text: ' ', kind: 'plain' }];
+  return tokens;
 }
 
 const GOIR_OPS = new Set([
@@ -215,13 +264,13 @@ export class HomePage implements OnInit, OnDestroy {
   protected readonly activeWorkflowIndex = signal(0);
 
   protected readonly goirComparison = GOIR_COMPARISON;
-  protected readonly goirGoLines = GOIR_COMPARISON.goCode.split('\n').map((l) => tokenizeGoLine(l));
+  protected readonly goirGoLines = tokenizeGoCode(GOIR_COMPARISON.goCode);
   protected readonly goirIrLines = GOIR_COMPARISON.goirCode
     .split('\n')
     .map((l) => tokenizeGoIRLine(l));
 
   protected readonly tokenizedExamples = CODE_EXAMPLES.map((example) =>
-    example.code.split('\n').map((line) => tokenizeGoLine(line)),
+    tokenizeGoCode(example.code),
   );
 
   protected readonly selectedPlatformInfo = computed(

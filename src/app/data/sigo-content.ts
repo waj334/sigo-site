@@ -223,9 +223,9 @@ import (
 
 // Named outputs, early-clobber Reserve, and CC clobber.
 func addSub(x, y int32) (sum, diff int32) {
-\tasm.Inline(
-\t\t"adds {{sum}}, {{x}}, {{y}}\\n"+
-\t\t\t"subs {{diff}}, {{x}}, {{y}}",
+\tasm.Inline(\`
+\t\tadds {{sum}}, {{x}}, {{y}}
+\t\tsubs {{diff}}, {{x}}, {{y}}\`,
 \t\tasm.Out(register.R, &sum, asm.Reserve),
 \t\tasm.Out(register.R, &diff),
 \t\tasm.In(register.R, x),
@@ -237,9 +237,9 @@ func addSub(x, y int32) (sum, diff int32) {
 
 // Tied InOut operand on FPU registers (register.T) + Alias.
 func fmaSqrt(a, b, acc float32) float32 {
-\tasm.Inline(
-\t\t"vfma.f32 {{acc}}, {{a}}, {{b}}\\n"+
-\t\t\t"vsqrt.f32 {{acc}}, {{acc}}",
+\tasm.Inline(\`
+\t\tvfma.f32 {{acc}}, {{a}}, {{b}}
+\t\tvsqrt.f32 {{acc}}, {{acc}}\`,
 \t\tasm.InOut(register.T, asm.Alias("acc"), &acc),
 \t\tasm.In(register.T, a),
 \t\tasm.In(register.T, b),

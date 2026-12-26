@@ -98,13 +98,59 @@ const GO_TYPES = new Set([
   'nil',
 ]);
 
-function highlightGoLine(line: string): string {
-  const trimmed = line.trimStart();
-  if (trimmed.startsWith('//sigo:') || trimmed.startsWith('//go:')) {
-    return `<span class="tok-dir">${escapeHtml(line)}</span>`;
-  }
-  if (trimmed.startsWith('//')) {
-    return `<span class="tok-cmt">${escapeHtml(line)}</span>`;
+function highlightGoCode(lines: string[]): string {
+  let inRawString = false;
+  return lines
+    .map((line) => {
+      let out = '';
+      let pos = 0;
+      while (pos < line.length) {
+        if (inRawString) {
+          const end = line.indexOf('`', pos);
+          if (end === -1) {
+            out += `<span class="tok-str">${escapeHtml(line.slice(pos))}</span>`;
+            pos = line.length;
+          } else {
+            out += `<span class="tok-str">${escapeHtml(line.slice(pos, end + 1))}</span>`;
+            pos = end + 1;
+            inRawString = false;
+          }
+          continue;
+        }
+        const rest = line.slice(pos);
+        const tick = rest.indexOf('`');
+        const segment = tick === -1 ? rest : rest.slice(0, tick);
+        if (segment.length > 0) {
+          out += highlightGoLine(segment, pos === 0);
+        }
+        if (tick === -1) {
+          pos = line.length;
+        } else {
+          const closeTick = rest.indexOf('`', tick + 1);
+          if (closeTick === -1) {
+            out += `<span class="tok-str">${escapeHtml(rest.slice(tick))}</span>`;
+            inRawString = true;
+            pos = line.length;
+          } else {
+            out += `<span class="tok-str">${escapeHtml(rest.slice(tick, closeTick + 1))}</span>`;
+            pos += closeTick + 1;
+          }
+        }
+      }
+      return out;
+    })
+    .join('\n');
+}
+
+function highlightGoLine(line: string, atLineStart = true): string {
+  if (atLineStart) {
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith('//sigo:') || trimmed.startsWith('//go:')) {
+      return `<span class="tok-dir">${escapeHtml(line)}</span>`;
+    }
+    if (trimmed.startsWith('//')) {
+      return `<span class="tok-cmt">${escapeHtml(line)}</span>`;
+    }
   }
 
   let out = '';
@@ -255,7 +301,7 @@ function highlightCode(code: string, lang: string): string {
   const lines = code.replace(/\n$/, '').split('\n');
 
   if (normalized === 'go' || normalized === 'golang') {
-    return lines.map(highlightGoLine).join('\n');
+    return highlightGoCode(lines);
   }
   if (normalized === 'sh' || normalized === 'bash' || normalized === 'shell' || normalized === 'zsh') {
     return lines.map(highlightShellLine).join('\n');
