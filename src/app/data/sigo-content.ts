@@ -265,14 +265,11 @@ import (
 \t"asm"
 \t"asm/register"
 \t"event"
-\t"unsafe"
-\t"volatile"
+
+\ttim "pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7/reg/tim2_3_4_5"
 )
 
-var (
-\ttim2SR = (*uint32)(unsafe.Pointer(uintptr(0x40000010)))
-\ttick   event.Event
-)
+var tick event.Event
 
 //sigo:section .qspi_flash
 //sigo:align 32
@@ -280,7 +277,7 @@ var lut = [256]uint32{0x01, 0x02, 0x04}
 
 //sigo:interrupt TIM2_IRQHandler
 func tim2ISR() {
-\tvolatile.StoreUint32(tim2SR, 0)
+\ttim.Tim2.Sr.ClearUif()
 \tasm.Inline("dsb sy", asm.Clobber(register.Memory))
 \ttick.Signal()
 }
@@ -289,8 +286,14 @@ func tim2ISR() {
 func sampleWorker() {
 \tfor {
 \t\ttick.Wait()
-\t\t_ = lut[volatile.LoadUint32(tim2SR)&0xFF]
+\t\t_ = lut[tim.Tim2.Cnt.Load()&0xFF]
 \t}
+}
+
+func main() {
+\t// Launches sampleWorker with its requested 8 KB stack.
+\tgo sampleWorker()
+\tselect {}
 }`,
     targetYaml: `cpu: stm32h747xi
 float: hardfp
