@@ -1,4 +1,12 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -223,6 +231,19 @@ function tokenizeGoIRLine(line: string): CodeToken[] {
 }
 
 const DEFAULT_VISIBLE_BOARDS = 12;
+const JETBRAINS_WIDGET_SCRIPT_URL = 'https://plugins.jetbrains.com/assets/scripts/mp-widget.js';
+const JETBRAINS_PLUGIN_ID = 37806;
+const JETBRAINS_WIDGET_SELECTOR = '#jetbrains-plugin-install';
+
+interface JetBrainsMarketplaceWidgetApi {
+  setupMarketplaceWidget(type: 'install' | 'card', pluginId: number, selector: string): void;
+}
+
+declare global {
+  interface Window {
+    MarketplaceWidget?: JetBrainsMarketplaceWidgetApi;
+  }
+}
 
 @Component({
   imports: [
@@ -240,10 +261,11 @@ const DEFAULT_VISIBLE_BOARDS = 12;
   selector: 'app-home-page',
   templateUrl: './home.html',
 })
-export class HomePage implements OnInit, OnDestroy {
+export class HomePage implements OnInit, AfterViewInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
   private readonly seo = inject(SeoService);
   private fetchController: AbortController | null = null;
+  private destroyed = false;
 
   protected readonly boardsRepoUrl = BOARDS_REPO_URL;
   protected readonly releasesPageUrl = SIGO_RELEASES_PAGE_URL;
@@ -330,8 +352,50 @@ export class HomePage implements OnInit, OnDestroy {
     void this.refreshLiveData();
   }
 
+  ngAfterViewInit(): void {
+    this.initMarketplaceWidget();
+  }
+
   ngOnDestroy(): void {
+    this.destroyed = true;
     this.fetchController?.abort();
+  }
+
+  private initMarketplaceWidget(): void {
+    if (
+      typeof window === 'undefined' ||
+      typeof document === 'undefined' ||
+      (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent))
+    ) {
+      return;
+    }
+
+    const mount = () => {
+      if (this.destroyed || !document.querySelector(JETBRAINS_WIDGET_SELECTOR)) {
+        return;
+      }
+      window.MarketplaceWidget?.setupMarketplaceWidget(
+        'install',
+        JETBRAINS_PLUGIN_ID,
+        JETBRAINS_WIDGET_SELECTOR,
+      );
+    };
+
+    if (window.MarketplaceWidget) {
+      mount();
+      return;
+    }
+
+    let script = document.querySelector<HTMLScriptElement>(
+      `script[src="${JETBRAINS_WIDGET_SCRIPT_URL}"]`,
+    );
+    if (!script) {
+      script = document.createElement('script');
+      script.src = JETBRAINS_WIDGET_SCRIPT_URL;
+      script.async = true;
+      document.head.appendChild(script);
+    }
+    script.addEventListener('load', mount, { once: true });
   }
 
   private async refreshLiveData(): Promise<void> {

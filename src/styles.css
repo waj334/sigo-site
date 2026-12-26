@@ -1019,6 +1019,19 @@ pre {
   background: var(--gold);
 }
 
+.feature-actions {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.marketplace-widget-slot {
+  min-height: 48px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
 /* Targets & Boards */
 .arch-grid {
   display: grid;

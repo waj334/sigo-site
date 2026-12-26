@@ -512,6 +512,16 @@
                 <li>{{ item }}</li>
               }
             </ul>
+
+            @if (feat.marketplacePluginId) {
+              <div class="feature-actions">
+                <div
+                  id="jetbrains-plugin-install"
+                  class="marketplace-widget-slot"
+                  aria-label="Install SiGo plugin from JetBrains Marketplace"
+                ></div>
+              </div>
+            }
           </mat-card>
         }
       </div>

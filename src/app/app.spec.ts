@@ -142,6 +142,19 @@ describe('HomePage', () => {
     expect(downloadSection?.textContent).toContain('Latest Nightly');
     expect(downloadSection?.querySelector('.go-version-pill')?.textContent).toContain('Go 1.27');
   });
+
+  it('renders the JetBrains Marketplace install widget slot on the plugin capability tile', () => {
+    const fixture = TestBed.createComponent(HomePage);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    const pluginCard = Array.from(el.querySelectorAll('.feature-card')).find((card) =>
+      card.textContent?.includes('JetBrains GoLand & IntelliJ Plugin'),
+    );
+    expect(pluginCard).toBeTruthy();
+    expect(pluginCard?.querySelector('#jetbrains-plugin-install')).toBeTruthy();
+    expect(pluginCard?.textContent).not.toContain('Coming soon');
+  });
 });
 
 describe('renderDocMarkdown', () => {

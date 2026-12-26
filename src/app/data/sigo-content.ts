@@ -43,6 +43,7 @@ export interface FeatureCard {
   icon: string;
   title: string;
   badge?: string;
+  marketplacePluginId?: number;
   summary: string;
   highlights: string[];
 }
@@ -385,7 +386,7 @@ export const FEATURES: FeatureCard[] = [
     id: 'ide',
     icon: 'integration_instructions',
     title: 'JetBrains GoLand & IntelliJ Plugin',
-    badge: 'Coming soon',
+    marketplacePluginId: 37806,
     summary:
       'First-class IDE integration powered by sigoc JSON interfaces—automatic SDK staging, target/core switching, schema-validated target.yaml, and integrated serial console.',
     highlights: [
