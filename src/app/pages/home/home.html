@@ -15,7 +15,7 @@
             tests—and deploy directly to microcontrollers with zero RTOS boilerplate.
           </p>
 
-          <div class="hero-actions">
+          <div class="hero-actions" data-nosnippet>
             <a mat-flat-button class="hero-cta-btn" href="#download">
               <mat-icon>download</mat-icon>
               Download SiGo
@@ -36,25 +36,28 @@
             </a>
           </div>
 
-          <mat-card appearance="outlined" class="hero-mascot-card">
-            <div class="hero-mascot-strip">
-              <img
-                class="hero-mascot-img"
-                src="sigo-logo.svg"
-                alt="SiGo mascot holding a silicon microchip"
-                width="56"
-                height="56"
-              />
-              <p class="hero-mascot-text">
-                <strong>One toolchain from code to chip:</strong>
-                <code>sigoc</code> bundles Clang, LLD, target sysroots, QEMU testing, multi-probe
-                flashing, goroutine-aware DAP/GDB debugging, and an MCP server for AI agents.
-              </p>
-            </div>
-          </mat-card>
+          <div data-nosnippet>
+            <mat-card appearance="outlined" class="hero-mascot-card">
+              <div class="hero-mascot-strip">
+                <img
+                  class="hero-mascot-img"
+                  src="sigo-logo.svg"
+                  alt="SiGo mascot holding a silicon microchip"
+                  width="56"
+                  height="56"
+                />
+                <p class="hero-mascot-text">
+                  <strong>One toolchain from code to chip:</strong>
+                  <code>sigoc</code> bundles Clang, LLD, target sysroots, QEMU testing, multi-probe
+                  flashing, goroutine-aware DAP/GDB debugging, and an MCP server for AI agents.
+                </p>
+              </div>
+            </mat-card>
+          </div>
         </div>
 
         <!-- Interactive Code Showcase -->
+        <div data-nosnippet>
         <mat-card appearance="outlined" class="code-window" aria-label="Interactive SiGo code examples">
           <mat-tab-group
             [selectedIndex]="activeExampleIndex()"
@@ -106,10 +109,11 @@
             }
           </mat-tab-group>
         </mat-card>
+        </div>
       </div>
 
       <!-- Download Latest Release & Nightly -->
-      <section id="download" class="download-section" aria-label="Download SiGo">
+      <section id="download" class="download-section" aria-label="Download SiGo" data-nosnippet>
         <mat-card appearance="outlined" class="download-shell">
           <div class="download-header">
             <div>
@@ -378,7 +382,7 @@
       </section>
 
       <!-- Proof Strip -->
-      <div class="proof-strip">
+      <div class="proof-strip" data-nosnippet>
         <mat-card appearance="outlined" class="proof-card">
           <div class="proof-value">3 ISA Families</div>
           <div class="proof-label">ARM Cortex-M, RISC-V RV32, and Xtensa LX6/LX7</div>
@@ -400,7 +404,7 @@
   </section>
 
   <!-- Compiler Pipeline -->
-  <section id="pipeline" class="pipeline-section">
+  <section id="pipeline" class="pipeline-section" data-nosnippet>
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Compiler Architecture</span>
@@ -479,7 +483,7 @@
   </section>
 
   <!-- Core Features -->
-  <section id="features" class="section">
+  <section id="features" class="section" data-nosnippet>
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Capabilities</span>
@@ -534,7 +538,7 @@
   </section>
 
   <!-- Supported Architectures & Boards -->
-  <section id="targets" class="section">
+  <section id="targets" class="section" data-nosnippet>
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Hardware Support</span>
@@ -673,7 +677,7 @@
   </section>
 
   <!-- Developer Workflow -->
-  <section id="workflow" class="section">
+  <section id="workflow" class="section" data-nosnippet>
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Developer Experience</span>
@@ -729,7 +733,7 @@
   </section>
 
   <!-- Ecosystem -->
-  <section id="ecosystem" class="section">
+  <section id="ecosystem" class="section" data-nosnippet>
     <div class="container">
       <div class="section-header">
         <span class="section-kicker">Open Ecosystem</span>

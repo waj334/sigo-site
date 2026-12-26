@@ -7,7 +7,7 @@ export const SITE_ORIGIN = 'https://si-go.dev';
 export const HOME_SEO = {
   title: 'SiGo — Bare-Metal Go Compiler for ARM Cortex-M, RISC-V & Xtensa',
   description:
-    'Compile idiomatic Go—goroutines, channels, generics, and tests—straight to bare-metal ARM Cortex-M, RISC-V, and Xtensa microcontrollers with MLIR and LLVM.',
+    'Go compiled straight to bare-metal silicon. SiGo is a Go compiler and complete embedded toolchain powered by MLIR and LLVM. Write idiomatic Go—goroutines, channels, generics, closures, and standard tests—and deploy directly to microcontrollers with zero RTOS boilerplate.',
   path: '/',
 };
 
