@@ -45,7 +45,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Overview',
     'Overview',
     'menu_book',
-    'Guide index, examples, and related SiGo ecosystem repositories.',
+    'SiGo documentation index covering getting started, device flashing, compiler directives, debugging, AI coding agents, examples, and ecosystem packages.',
   ),
   makeDoc(
     'quickstart',
@@ -53,7 +53,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Getting Started',
     'Getting Started',
     'rocket_launch',
-    'Run your first program in QEMU, run sigoc test, and create a board project.',
+    'Install SiGo, run bare-metal Go firmware in QEMU with zero hardware, execute standard Go unit tests via sigoc test, and create a board project.',
   ),
   makeDoc(
     'flashing',
@@ -61,7 +61,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Device Programming',
     'Device Programming',
     'memory',
-    'sigoc flash, target.yaml schema, QSPI flash loaders, and probe backends.',
+    'Flash ARM Cortex-M, RISC-V, and Xtensa microcontrollers with sigoc flash using J-Link, probe-rs, OpenOCD, UF2, DFU, target.yaml, and QSPI flash loaders.',
   ),
   makeDoc(
     'language-and-directives',
@@ -69,7 +69,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Language, Directives & Packages',
     'Language & Directives',
     'code',
-    'Compiler directives, inline assembly, volatile MMIO, linker scripts, and stdlib.',
+    'Reference for SiGo compiler directives, type-checked inline assembly, volatile MMIO, interrupt handlers, stack sizing, linker scripts, and stdlib support.',
   ),
   makeDoc(
     'debugging',
@@ -77,7 +77,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Debugging',
     'Debugging',
     'bug_report',
-    'One-command GDB sessions on hardware or QEMU and Go type pretty-printers.',
+    'Debug bare-metal Go firmware on hardware or QEMU with sigoc gdb, goroutine-aware stack inspection, and Go type pretty-printers.',
   ),
   makeDoc(
     'ai-agents',
@@ -85,7 +85,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'AI Coding Agents (MCP)',
     'AI Coding Agents',
     'smart_toy',
-    'Connect Claude Code, Cursor, Codex, and JetBrains agents via sigoc mcp.',
+    'Connect Claude Code, Cursor, Codex, and JetBrains AI agents directly to SiGo builds, flashing, tests, serial consoles, and hardware debugging via sigoc mcp.',
   ),
 ];
 

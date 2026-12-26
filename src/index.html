@@ -2,22 +2,72 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>SiGo — Go Compiled Straight to Bare-Metal Silicon</title>
+    <title>SiGo — Bare-Metal Go Compiler for ARM Cortex-M, RISC-V &amp; Xtensa</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="SiGo is a Go compiler and toolchain for bare-metal microcontrollers. Compile Go via MLIR and LLVM to ARM Cortex-M, RISC-V, and Xtensa."
+      content="Compile idiomatic Go—goroutines, channels, generics, and tests—straight to bare-metal ARM Cortex-M, RISC-V, and Xtensa microcontrollers with MLIR and LLVM."
     />
+    <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#070c11" />
-    <meta property="og:title" content="SiGo — Go Compiled Straight to Bare-Metal Silicon" />
+    <link rel="canonical" href="https://si-go.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="SiGo" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://si-go.dev/" />
+    <meta
+      property="og:title"
+      content="SiGo — Bare-Metal Go Compiler for ARM Cortex-M, RISC-V &amp; Xtensa"
+    />
     <meta
       property="og:description"
-      content="Write idiomatic Go — goroutines, channels, generics, and closures — compiled straight to ARM Cortex-M, RISC-V, and Xtensa microcontrollers."
+      content="Compile idiomatic Go—goroutines, channels, generics, and tests—straight to bare-metal ARM Cortex-M, RISC-V, and Xtensa microcontrollers with MLIR and LLVM."
     />
-    <meta property="og:type" content="website" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-    <link rel="alternate icon" type="image/x-icon" href="favicon.ico" />
+    <meta property="og:image" content="https://si-go.dev/icon-512.png" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="SiGo — Bare-Metal Go Compiler for ARM Cortex-M, RISC-V &amp; Xtensa"
+    />
+    <meta
+      name="twitter:description"
+      content="Compile idiomatic Go—goroutines, channels, generics, and tests—straight to bare-metal ARM Cortex-M, RISC-V, and Xtensa microcontrollers with MLIR and LLVM."
+    />
+    <meta name="twitter:image" content="https://si-go.dev/icon-512.png" />
+
+    <!-- Favicons & Mobile Touch Icons -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Structured Data for Google Search -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "SiGo",
+        "url": "https://si-go.dev/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows",
+        "description": "Bare-metal Go compiler and embedded toolchain powered by MLIR and LLVM targeting ARM Cortex-M, RISC-V, and Xtensa microcontrollers.",
+        "downloadUrl": "https://github.com/waj334/sigo/releases",
+        "codeRepository": "https://github.com/waj334/sigo",
+        "image": "https://si-go.dev/icon-512.png",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

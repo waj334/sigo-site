@@ -9,6 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { HOME_SEO, SeoService } from '../../data/seo';
 import {
   ARCH_FAMILIES,
   ArchFilter,
@@ -241,6 +242,7 @@ const DEFAULT_VISIBLE_BOARDS = 12;
 })
 export class HomePage implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
+  private readonly seo = inject(SeoService);
   private fetchController: AbortController | null = null;
 
   protected readonly boardsRepoUrl = BOARDS_REPO_URL;
@@ -324,6 +326,7 @@ export class HomePage implements OnInit, OnDestroy {
   );
 
   ngOnInit(): void {
+    this.seo.update(HOME_SEO);
     void this.refreshLiveData();
   }
 

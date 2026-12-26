@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { DomSanitizer, SafeHtml, Title } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -18,6 +18,7 @@ import { Subscription } from 'rxjs';
 import { DOCS_CATALOG, DOC_BY_SLUG, DocEntryMeta } from '../../data/docs-catalog';
 import { GENERATED_DOCS } from '../../data/docs.generated';
 import { RenderedDoc, renderDocMarkdown } from '../../data/docs-markdown';
+import { HOME_SEO, SeoService } from '../../data/seo';
 
 @Component({
   imports: [
@@ -38,7 +39,7 @@ export class DocsPage implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly snackBar = inject(MatSnackBar);
-  private readonly titleService = inject(Title);
+  private readonly seo = inject(SeoService);
 
   private routeSub: Subscription | null = null;
   private fragmentSub: Subscription | null = null;
@@ -77,7 +78,11 @@ export class DocsPage implements OnInit, OnDestroy {
       const requested = params.get('slug') ?? 'index';
       const doc = DOC_BY_SLUG[requested] ?? DOCS_CATALOG[0];
       this.activeSlug.set(doc.slug);
-      this.titleService.setTitle(`${doc.title} — SiGo Docs`);
+      this.seo.update({
+        title: `${doc.title} — SiGo Documentation`,
+        description: doc.summary,
+        path: `/docs/${doc.slug}`,
+      });
       void this.refreshDocFromGitHub(doc);
 
       const frag = this.route.snapshot.fragment;
@@ -103,7 +108,7 @@ export class DocsPage implements OnInit, OnDestroy {
     this.routeSub?.unsubscribe();
     this.fragmentSub?.unsubscribe();
     this.fetchController?.abort();
-    this.titleService.setTitle('SiGo — Go Compiled Straight to Bare-Metal Silicon');
+    this.seo.update(HOME_SEO);
   }
 
   private async refreshDocFromGitHub(doc: DocEntryMeta): Promise<void> {
