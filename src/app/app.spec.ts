@@ -143,7 +143,7 @@ describe('HomePage', () => {
     expect(downloadSection?.querySelector('.go-version-pill')?.textContent).toContain('Go 1.27');
   });
 
-  it('renders the JetBrains Marketplace install widget slot on the plugin capability tile', () => {
+  it('renders a themed Marketplace install button on the plugin capability tile', () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
@@ -152,7 +152,9 @@ describe('HomePage', () => {
       card.textContent?.includes('JetBrains GoLand & IntelliJ Plugin'),
     );
     expect(pluginCard).toBeTruthy();
-    expect(pluginCard?.querySelector('#jetbrains-plugin-install')).toBeTruthy();
+    const btn = pluginCard?.querySelector<HTMLAnchorElement>('.feature-action-btn');
+    expect(btn?.getAttribute('href')).toBe('https://plugins.jetbrains.com/plugin/37806-sigo');
+    expect(btn?.textContent).toContain('Install from Marketplace');
     expect(pluginCard?.textContent).not.toContain('Coming soon');
   });
 });

@@ -38,12 +38,18 @@ export interface CodeExample {
   targetYaml: string;
 }
 
+export interface FeatureCardAction {
+  label: string;
+  url: string;
+  icon: string;
+}
+
 export interface FeatureCard {
   id: string;
   icon: string;
   title: string;
   badge?: string;
-  marketplacePluginId?: number;
+  action?: FeatureCardAction;
   summary: string;
   highlights: string[];
 }
@@ -386,7 +392,11 @@ export const FEATURES: FeatureCard[] = [
     id: 'ide',
     icon: 'integration_instructions',
     title: 'JetBrains GoLand & IntelliJ Plugin',
-    marketplacePluginId: 37806,
+    action: {
+      label: 'Install from Marketplace',
+      url: 'https://plugins.jetbrains.com/plugin/37806-sigo',
+      icon: 'download',
+    },
     summary:
       'First-class IDE integration powered by sigoc JSON interfaces—automatic SDK staging, target/core switching, schema-validated target.yaml, and integrated serial console.',
     highlights: [

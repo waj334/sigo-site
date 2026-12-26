@@ -1021,15 +1021,23 @@ pre {
 
 .feature-actions {
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 8px;
   display: flex;
   align-items: center;
 }
 
-.marketplace-widget-slot {
-  min-height: 48px;
-  max-width: 100%;
-  overflow: hidden;
+.feature-action-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 10px !important;
+  border-color: rgba(101, 207, 236, 0.34) !important;
+  background: rgba(101, 207, 236, 0.08) !important;
+  color: var(--aqua) !important;
+}
+
+.feature-action-btn:hover {
+  border-color: var(--cyan) !important;
+  background: rgba(101, 207, 236, 0.16) !important;
 }
 
 /* Targets & Boards */
