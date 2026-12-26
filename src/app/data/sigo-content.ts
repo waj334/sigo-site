@@ -264,7 +264,14 @@ opt: z`,
 import (
 \t"asm"
 \t"asm/register"
+\t"event"
+\t"unsafe"
 \t"volatile"
+)
+
+var (
+\ttim2SR = (*uint32)(unsafe.Pointer(uintptr(0x40000010)))
+\ttick   event.Event
 )
 
 //sigo:section .qspi_flash
@@ -275,11 +282,15 @@ var lut = [256]uint32{0x01, 0x02, 0x04}
 func tim2ISR() {
 \tvolatile.StoreUint32(tim2SR, 0)
 \tasm.Inline("dsb sy", asm.Clobber(register.Memory))
+\ttick.Signal()
 }
 
 //sigo:stacksize 8192
-func startWorker() {
-\tgo runProtocol()
+func sampleWorker() {
+\tfor {
+\t\ttick.Wait()
+\t\t_ = lut[volatile.LoadUint32(tim2SR)&0xFF]
+\t}
 }`,
     targetYaml: `cpu: stm32h747xi
 float: hardfp
