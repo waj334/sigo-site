@@ -13,6 +13,7 @@ const SITE_ORIGIN = 'https://si-go.dev';
 function buildSitemapXml(lastmod) {
   const urls = [
     { loc: `${SITE_ORIGIN}/`, changefreq: 'weekly', priority: '1.0' },
+    { loc: `${SITE_ORIGIN}/examples`, changefreq: 'weekly', priority: '0.9' },
     ...DOCS_CATALOG.map((doc) => ({
       loc: `${SITE_ORIGIN}/docs/${doc.slug}`,
       changefreq: 'weekly',
@@ -84,7 +85,7 @@ async function loadDoc(doc) {
 
 const today = new Date().toISOString().slice(0, 10);
 await writeFile(sitemapPath, buildSitemapXml(today), 'utf8');
-console.log(`Wrote sitemap (${DOCS_CATALOG.length + 1} URLs) to public/sitemap.xml`);
+console.log(`Wrote sitemap (${DOCS_CATALOG.length + 2} URLs) to public/sitemap.xml`);
 
 const docsBySlug = {};
 for (const doc of DOCS_CATALOG) {

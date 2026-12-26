@@ -7,6 +7,7 @@
     "build": "ng build",
     "sync:boards": "node scripts/sync-boards.mjs",
     "sync:docs": "node scripts/sync-docs.mjs",
+    "sync:examples": "node scripts/sync-examples.mjs",
     "sync:releases": "node scripts/sync-releases.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"

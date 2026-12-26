@@ -19,6 +19,14 @@
       <div class="nav-actions">
         <a
           mat-stroked-button
+          routerLink="/examples"
+          routerLinkActive="nav-docs-active"
+        >
+          <mat-icon>widgets</mat-icon>
+          Examples
+        </a>
+        <a
+          mat-stroked-button
           routerLink="/docs"
           routerLinkActive="nav-docs-active"
         >
@@ -54,6 +62,10 @@
         <a mat-menu-item routerLink="/" fragment="workflow">Workflow</a>
         <a mat-menu-item routerLink="/" fragment="ecosystem">Ecosystem</a>
         <mat-divider></mat-divider>
+        <a mat-menu-item routerLink="/examples">
+          <mat-icon>widgets</mat-icon>
+          <span>Examples</span>
+        </a>
         <a mat-menu-item routerLink="/docs">
           <mat-icon>menu_book</mat-icon>
           <span>Documentation</span>
@@ -94,6 +106,9 @@
                 <a [routerLink]="['/docs', doc.slug]">{{ doc.title }}</a>
               </li>
             }
+            <li>
+              <a routerLink="/examples">Examples Browser</a>
+            </li>
           </ul>
         </div>
 

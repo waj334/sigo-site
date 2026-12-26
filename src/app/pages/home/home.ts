@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -236,6 +237,7 @@ const DEFAULT_VISIBLE_BOARDS = 12;
     MatSnackBarModule,
     MatTabsModule,
     MatTooltipModule,
+    RouterLink,
   ],
   selector: 'app-home-page',
   templateUrl: './home.html',

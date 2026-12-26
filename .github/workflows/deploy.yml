@@ -38,6 +38,11 @@ jobs:
       - name: Sync documentation from waj334/sigo
         run: npm run sync:docs
 
+      - name: Sync examples catalog from waj334/sigo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync:examples
+
       - name: Sync release catalog from waj334/sigo
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -104,7 +104,13 @@
                     Copy cmd
                   </button>
                 </div>
-                <p class="code-caption">{{ ex.description }}</p>
+                <div class="code-caption-row">
+                  <p class="code-caption">{{ ex.description }}</p>
+                  <a class="code-browse-link" routerLink="/examples">
+                    <span>Browse all examples</span>
+                    <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                  </a>
+                </div>
               </mat-tab>
             }
           </mat-tab-group>

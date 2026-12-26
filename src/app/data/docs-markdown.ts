@@ -296,7 +296,7 @@ function highlightValueFragment(fragment: string): string {
   return out;
 }
 
-function highlightCode(code: string, lang: string): string {
+export function highlightCode(code: string, lang: string): string {
   const normalized = lang.trim().toLowerCase();
   const lines = code.replace(/\n$/, '').split('\n');
 
@@ -312,7 +312,39 @@ function highlightCode(code: string, lang: string): string {
   if (normalized === 'json' || normalized === 'jsonc') {
     return lines.map(highlightJsonLine).join('\n');
   }
+  if (normalized === 'ld') {
+    return lines.map(highlightLinkerLine).join('\n');
+  }
   return lines.map(escapeHtml).join('\n');
+}
+
+function highlightLinkerLine(line: string): string {
+  const trimmed = line.trimStart();
+  if (trimmed.startsWith('/*') || trimmed.startsWith('*') || trimmed.startsWith('//')) {
+    return `<span class="tok-cmt">${escapeHtml(line)}</span>`;
+  }
+  let out = '';
+  const regex =
+    /(\/\*[\s\S]*?\*\/|\/\/.*$)|(\b0x[0-9a-fA-F]+\b|\b\d+[KMG]?\b)|(\b(?:MEMORY|SECTIONS|ENTRY|ORIGIN|LENGTH|PROVIDE|KEEP|ALIGN|AT|INCLUDE)\b)/g;
+  let lastIndex = 0;
+  for (const match of line.matchAll(regex)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIndex) {
+      out += escapeHtml(line.slice(lastIndex, idx));
+    }
+    if (match[1]) {
+      out += `<span class="tok-cmt">${escapeHtml(match[1])}</span>`;
+    } else if (match[2]) {
+      out += `<span class="tok-num">${escapeHtml(match[2])}</span>`;
+    } else if (match[3]) {
+      out += `<span class="tok-kw">${escapeHtml(match[3])}</span>`;
+    }
+    lastIndex = idx + match[0].length;
+  }
+  if (lastIndex < line.length) {
+    out += escapeHtml(line.slice(lastIndex));
+  }
+  return out;
 }
 
 function resolveHref(href: string): {

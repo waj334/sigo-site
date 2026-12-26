@@ -5,7 +5,10 @@ import { App } from './app';
 import { routes } from './app.routes';
 import { parseBoardsReadme } from './data/boards-parser';
 import { renderDocMarkdown } from './data/docs-markdown';
+import { filterExamples } from './data/examples-model';
+import { GENERATED_EXAMPLES } from './data/examples.generated';
 import { parseGitHubReleases, parseGoVersionFromWorkflow } from './data/releases-parser';
+import { ExamplesPage } from './pages/examples/examples';
 import { HomePage } from './pages/home/home';
 
 describe('App', () => {
@@ -47,6 +50,70 @@ describe('App', () => {
     expect(el.querySelectorAll('.docs-nav-item').length).toBe(6);
     expect(el.querySelectorAll('.doc-code-block').length).toBeGreaterThan(0);
     expect(el.querySelectorAll('.docs-toc-list a').length).toBeGreaterThan(0);
+  });
+
+  it('should navigate to /examples and deep-link to a specific example', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/examples/raspberrypi/rp2350/amp-mixed');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.examples-title')?.textContent).toContain('Examples Browser');
+    expect(el.querySelector('.example-detail-title')?.textContent).toContain('RP2350');
+    expect(el.querySelectorAll('.example-file-tab').length).toBeGreaterThan(2);
+    expect(el.querySelectorAll('.example-code-line').length).toBeGreaterThan(0);
+  });
+});
+
+describe('ExamplesPage', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ExamplesPage],
+      providers: [
+        provideRouter(routes),
+        { provide: MAT_TABS_CONFIG, useValue: { animationDuration: '0ms' } },
+      ],
+    }).compileComponents();
+  });
+
+  it('filters examples by architecture, topic, and search query and switches file tabs', () => {
+    const fixture = TestBed.createComponent(ExamplesPage);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(GENERATED_EXAMPLES.length).toBeGreaterThan(40);
+    expect(el.querySelectorAll('.example-nav-item').length).toBe(GENERATED_EXAMPLES.length);
+
+    // Filter by search query matching Waveshare LCD demo
+    const input = el.querySelector('.examples-search-field input') as HTMLInputElement;
+    input.value = 'ST7735S';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const items = el.querySelectorAll('.example-nav-item');
+    expect(items.length).toBe(1);
+    expect(items[0].textContent).toContain('RP2040 LCD 0.96');
+
+    // Switch to target.yaml tab
+    const yamlTab = Array.from(el.querySelectorAll('.example-file-tab')).find((t) =>
+      t.textContent?.includes('target.yaml'),
+    ) as HTMLElement;
+    expect(yamlTab).toBeTruthy();
+    yamlTab.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.example-code-path')?.textContent).toBe('target.yaml');
+
+    // Verify pure filter helper across architectures and categories
+    const riscv = filterExamples(GENERATED_EXAMPLES, {
+      arch: 'riscv',
+      category: 'all',
+      query: '',
+    });
+    expect(riscv.length).toBeGreaterThan(0);
+    expect(riscv.every((e) => e.archs.includes('riscv'))).toBe(true);
   });
 });
 

@@ -1,0 +1,272 @@
+<main id="top" class="examples-main">
+  <div class="container examples-container">
+    <!-- Top Header -->
+    <div class="examples-header">
+      <div>
+        <div class="docs-breadcrumb">
+          <a routerLink="/">Home</a>
+          <span class="docs-breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="docs-breadcrumb-current">Examples</span>
+        </div>
+        <h1 class="examples-title">Examples Browser</h1>
+        <p class="examples-subtitle">
+          Browse {{ allExamples.length }} bare-metal Go examples synced from
+          <code>waj334/sigo/examples</code>—from zero-hardware QEMU goroutines to dual-core
+          AMP/SMP, USB serial, IPS displays, Wi-Fi, and BLE.
+        </p>
+      </div>
+
+      <a
+        mat-stroked-button
+        [href]="examplesRepoUrl"
+        target="_blank"
+        rel="noopener"
+      >
+        Browse on GitHub
+        <mat-icon iconPositionEnd>open_in_new</mat-icon>
+      </a>
+    </div>
+
+    <!-- Search & Filters -->
+    <mat-card appearance="outlined" class="examples-filter-bar">
+      <div class="examples-filter-row">
+        <mat-form-field
+          appearance="outline"
+          subscriptSizing="dynamic"
+          class="examples-search-field"
+        >
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            type="search"
+            placeholder="Search boards, MCUs, peripherals, or code..."
+            aria-label="Search SiGo examples"
+            [value]="searchQuery()"
+            (input)="onSearchInput($event)"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              mat-icon-button
+              matSuffix
+              aria-label="Clear example search"
+              (click)="clearSearch()"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </mat-form-field>
+
+        <mat-chip-listbox
+          aria-label="Filter examples by architecture"
+          [value]="selectedArch()"
+          (change)="onArchChange($event.value)"
+        >
+          <mat-chip-option value="all">All Archs</mat-chip-option>
+          <mat-chip-option value="arm">ARM Cortex-M</mat-chip-option>
+          <mat-chip-option value="riscv">RISC-V</mat-chip-option>
+          <mat-chip-option value="xtensa">Xtensa</mat-chip-option>
+        </mat-chip-listbox>
+      </div>
+
+      <div class="examples-topic-row">
+        <mat-chip-listbox
+          aria-label="Filter examples by topic"
+          [value]="selectedCategory()"
+          (change)="onCategoryChange($event.value)"
+        >
+          @for (cat of categories; track cat.id) {
+            <mat-chip-option [value]="cat.id">{{ cat.label }}</mat-chip-option>
+          }
+        </mat-chip-listbox>
+
+        @if (hasActiveFilters()) {
+          <button
+            type="button"
+            mat-button
+            class="examples-reset-btn"
+            (click)="resetFilters()"
+          >
+            <mat-icon>restart_alt</mat-icon>
+            Reset
+          </button>
+        }
+      </div>
+    </mat-card>
+
+    <!-- Main Master-Detail Browser -->
+    <div class="examples-layout">
+      <!-- Left Sidebar List -->
+      <aside class="examples-sidebar" aria-label="Examples list">
+        <div class="examples-sidebar-head">
+          <span>Showing {{ filteredExamples().length }} of {{ allExamples.length }}</span>
+        </div>
+
+        @if (vendorGroups().length > 0) {
+          <div class="examples-sidebar-scroll">
+            @for (group of vendorGroups(); track group.vendor) {
+              <div class="examples-vendor-group">
+                <div class="examples-vendor-heading">
+                  <span>{{ group.vendor }}</span>
+                  <span class="examples-vendor-count">{{ group.items.length }}</span>
+                </div>
+
+                @for (ex of group.items; track ex.id) {
+                  <button
+                    type="button"
+                    class="example-nav-item"
+                    [class.is-active]="activeExample()?.id === ex.id"
+                    (click)="selectExample(ex)"
+                  >
+                    <div class="example-nav-top">
+                      <span class="example-nav-title">{{ ex.title }}</span>
+                      @if (ex.multicore) {
+                        <span class="example-mini-pill example-mini-pill-gold">
+                          {{ ex.multicore.toUpperCase() }}
+                        </span>
+                      } @else if (ex.programmer === 'qemu') {
+                        <span class="example-mini-pill example-mini-pill-cyan">QEMU</span>
+                      }
+                    </div>
+                    <div class="example-nav-meta">
+                      <span class="example-nav-cpu">{{ ex.cpus.join(', ') }}</span>
+                      <span class="example-nav-files">
+                        {{ ex.files.length }} {{ ex.files.length === 1 ? 'file' : 'files' }}
+                      </span>
+                    </div>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="examples-empty">
+            <mat-icon aria-hidden="true">search_off</mat-icon>
+            <p>No examples matched your filters.</p>
+            <button type="button" mat-stroked-button (click)="resetFilters()">
+              Reset filters
+            </button>
+          </div>
+        }
+      </aside>
+
+      <!-- Right Example Viewer -->
+      <section class="examples-viewer" aria-label="Selected example source viewer">
+        @if (activeExample(); as ex) {
+          <mat-card appearance="outlined" class="example-detail-card">
+            <div class="example-detail-head">
+              <div class="example-detail-title-col">
+                <div class="example-path-crumb">
+                  <span>examples/{{ ex.id }}</span>
+                </div>
+                <h2 class="example-detail-title">{{ ex.title }}</h2>
+                <p class="example-detail-desc">{{ ex.description }}</p>
+              </div>
+
+              <a
+                mat-stroked-button
+                class="example-gh-btn"
+                [href]="ex.githubUrl"
+                target="_blank"
+                rel="noopener"
+              >
+                GitHub
+                <mat-icon iconPositionEnd>open_in_new</mat-icon>
+              </a>
+            </div>
+
+            <div class="example-meta-pills">
+              @for (arch of ex.archs; track $index) {
+                <span class="version-pill version-pill-cyan">{{ archLabel(arch) }}</span>
+              }
+              @for (cpu of ex.cpus; track $index) {
+                <span class="version-pill version-pill-muted">--cpu {{ cpu }}</span>
+              }
+              @if (ex.multicore) {
+                <span class="version-pill version-pill-gold">
+                  {{ ex.multicore === 'amp' ? 'Multi-Core AMP' : 'Multi-Core SMP' }}
+                </span>
+              }
+              @if (ex.programmer) {
+                <span class="version-pill version-pill-muted">
+                  programmer: {{ ex.programmer }}
+                </span>
+              }
+            </div>
+
+            <div class="example-run-strip">
+              <div class="code-run-cmd">
+                <span class="prompt">$</span>{{ ex.runCommand }}
+              </div>
+              <button
+                type="button"
+                mat-stroked-button
+                (click)="copyText('command', ex.runCommand)"
+              >
+                <mat-icon>content_copy</mat-icon>
+                Copy cmd
+              </button>
+            </div>
+
+            <!-- File Tabs -->
+            <div class="example-file-bar" role="tablist" aria-label="Example source files">
+              @for (file of ex.files; track file.path; let idx = $index) {
+                <button
+                  type="button"
+                  role="tab"
+                  class="example-file-tab"
+                  [class.is-active]="selectedFileIndex() === idx"
+                  [attr.aria-selected]="selectedFileIndex() === idx"
+                  (click)="selectFile(idx)"
+                >
+                  <mat-icon aria-hidden="true">{{ fileIcon(file) }}</mat-icon>
+                  <span>{{ file.path }}</span>
+                </button>
+              }
+            </div>
+
+            <!-- Active File Body -->
+            @if (activeFile(); as file) {
+              <div class="example-code-meta">
+                <div class="example-code-meta-left">
+                  <span class="example-code-path">{{ file.path }}</span>
+                  @if (file.lang !== 'md') {
+                    <span class="example-code-lines">{{ activeFileLines().length }} lines</span>
+                  }
+                </div>
+                <div class="example-code-meta-actions">
+                  <button
+                    type="button"
+                    class="doc-copy-btn"
+                    (click)="copyText(file.path, file.content)"
+                  >
+                    Copy file
+                  </button>
+                  <a
+                    class="docs-source-link"
+                    [href]="activeFileGithubUrl()"
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <span>Raw on GitHub</span>
+                    <mat-icon aria-hidden="true">open_in_new</mat-icon>
+                  </a>
+                </div>
+              </div>
+
+              @if (activeMarkdownHtml(); as mdHtml) {
+                <div class="example-markdown-body">
+                  <article class="doc-prose" [innerHTML]="mdHtml"></article>
+                </div>
+              } @else {
+                <div class="example-code-scroll">
+                  <pre class="example-code-pre"><code>@for (line of activeFileLines(); track line.number) {<span class="example-code-line"><span class="example-line-no" aria-hidden="true">{{ line.number }}</span><span class="example-line-src" [innerHTML]="line.html"></span></span>}</code></pre>
+                </div>
+              }
+            }
+          </mat-card>
+        }
+      </section>
+    </div>
+  </div>
+</main>
