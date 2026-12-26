@@ -1,0 +1,770 @@
+<main id="top">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <h1 class="hero-title">
+            Go compiled straight to
+            <span class="text-gradient">bare-metal silicon.</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            SiGo is a Go compiler and complete embedded toolchain powered by MLIR and LLVM.
+            Write idiomatic Go—goroutines, channels, generics, closures, and standard
+            tests—and deploy directly to microcontrollers with zero RTOS boilerplate.
+          </p>
+
+          <div class="hero-actions">
+            <a mat-flat-button class="hero-cta-btn" href="#download">
+              <mat-icon>download</mat-icon>
+              Download SiGo
+            </a>
+            <a mat-stroked-button class="hero-cta-btn" href="#targets">
+              <mat-icon>memory</mat-icon>
+              Explore Targets
+            </a>
+            <a
+              mat-button
+              class="hero-cta-btn"
+              href="https://github.com/waj334/sigo"
+              target="_blank"
+              rel="noopener"
+            >
+              GitHub
+              <mat-icon iconPositionEnd>open_in_new</mat-icon>
+            </a>
+          </div>
+
+          <mat-card appearance="outlined" class="hero-mascot-card">
+            <div class="hero-mascot-strip">
+              <img
+                class="hero-mascot-img"
+                src="sigo-logo.svg"
+                alt="SiGo mascot holding a silicon microchip"
+                width="56"
+                height="56"
+              />
+              <p class="hero-mascot-text">
+                <strong>One toolchain from code to chip:</strong>
+                <code>sigoc</code> bundles Clang, LLD, target sysroots, QEMU testing, multi-probe
+                flashing, goroutine-aware DAP/GDB debugging, and an MCP server for AI agents.
+              </p>
+            </div>
+          </mat-card>
+        </div>
+
+        <!-- Interactive Code Showcase -->
+        <mat-card appearance="outlined" class="code-window" aria-label="Interactive SiGo code examples">
+          <mat-tab-group
+            [selectedIndex]="activeExampleIndex()"
+            (selectedIndexChange)="activeExampleIndex.set($event)"
+          >
+            @for (ex of codeExamples; track ex.id; let idx = $index) {
+              <mat-tab [label]="ex.label">
+                <div class="code-window-meta">
+                  <div class="code-filename">
+                    <span>{{ ex.filename }}</span>
+                    <span class="code-badge">{{ ex.badge }}</span>
+                  </div>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    matTooltip="Copy source code"
+                    aria-label="Copy source code"
+                    (click)="copyText(ex.filename, ex.code)"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </div>
+
+                <pre class="code-pre"><code>@for (line of tokenizedExamples[idx]; track $index) {<span class="code-line">@for (tok of line; track $index) {<span [class]="tok.kind === 'plain' ? '' : 'tok-' + tok.kind">{{ tok.text }}</span>}</span>}</code></pre>
+
+                <div class="code-yaml-block">
+                  <div class="code-yaml-header">
+                    <span>{{ ex.targetFile }}</span>
+                    <span>module root config</span>
+                  </div>
+                  <pre class="code-yaml-pre"><code>{{ ex.targetYaml }}</code></pre>
+                </div>
+
+                <div class="code-footer-bar">
+                  <div class="code-run-cmd">
+                    <span class="prompt">$</span>{{ ex.command }}
+                  </div>
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    (click)="copyText('command', ex.command)"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                    Copy cmd
+                  </button>
+                </div>
+                <p class="code-caption">{{ ex.description }}</p>
+              </mat-tab>
+            }
+          </mat-tab-group>
+        </mat-card>
+      </div>
+
+      <!-- Download Latest Release & Nightly -->
+      <section id="download" class="download-section" aria-label="Download SiGo">
+        <mat-card appearance="outlined" class="download-shell">
+          <div class="download-header">
+            <div>
+              <span class="section-kicker">Downloads</span>
+              <h2 class="download-title">Download SiGo</h2>
+              <p class="download-subtitle">
+                Self-contained archives bundling <code>sigoc</code>, Clang, LLD,
+                <code>llvm-objcopy</code>, and prebuilt ARM Cortex-M, RISC-V, and Xtensa
+                sysroots.
+              </p>
+            </div>
+
+            <div class="download-header-meta">
+              <div class="go-version-pill" aria-label="Supported Go version">
+                <mat-icon aria-hidden="true">verified</mat-icon>
+                <span>Go {{ releases().goVersion }}</span>
+              </div>
+              <a
+                mat-stroked-button
+                [href]="releasesPageUrl"
+                target="_blank"
+                rel="noopener"
+              >
+                All Releases
+                <mat-icon iconPositionEnd>open_in_new</mat-icon>
+              </a>
+            </div>
+          </div>
+
+          <div class="platform-bar">
+            <span class="platform-bar-label">Host platform</span>
+            <mat-chip-listbox
+              aria-label="Select host platform"
+              [value]="selectedPlatform()"
+              (change)="onPlatformChange($event.value)"
+            >
+              @for (plat of hostPlatforms; track plat.id) {
+                <mat-chip-option [value]="plat.id">{{ plat.shortLabel }}</mat-chip-option>
+              }
+            </mat-chip-listbox>
+          </div>
+
+          <div class="download-grid">
+            <!-- Latest Stable Release -->
+            <mat-card appearance="outlined" class="download-card download-card-stable">
+              <div class="download-card-head">
+                <div>
+                  <div class="download-channel">
+                    <mat-icon aria-hidden="true">release_alert</mat-icon>
+                    <h3>Latest Release</h3>
+                  </div>
+                  <p class="download-channel-desc">
+                    Tagged, reproducible release build recommended for everyday firmware
+                    development.
+                  </p>
+                </div>
+                <div class="download-badges">
+                  <span class="version-pill version-pill-cyan">
+                    {{ releases().latestRelease?.tag ?? 'Coming soon' }}
+                  </span>
+                  <span class="version-pill version-pill-muted">
+                    Go {{ releases().latestRelease?.goVersion ?? releases().goVersion }}
+                  </span>
+                </div>
+              </div>
+
+              @if (releases().latestRelease; as stable) {
+                @if (stable.publishedAt) {
+                  <div class="download-meta-line">
+                    Published {{ formatDate(stable.publishedAt) }} ·
+                    <a class="inline-link" [href]="stable.htmlUrl" target="_blank" rel="noopener">
+                      Release notes
+                    </a>
+                  </div>
+                }
+
+                @if (stableAsset(); as asset) {
+                  <div class="download-primary-row">
+                    <a
+                      mat-flat-button
+                      class="download-btn"
+                      [href]="asset.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>download</mat-icon>
+                      Download for {{ selectedPlatformInfo().label }}
+                    </a>
+                    <div class="download-asset-meta">
+                      <code>{{ asset.name }}</code>
+                      @if (formatSize(asset.size)) {
+                        <span>· {{ formatSize(asset.size) }}</span>
+                      }
+                      @if (asset.sha256Url) {
+                        <span>·</span>
+                        <a
+                          class="inline-link"
+                          [href]="asset.sha256Url"
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          SHA-256
+                        </a>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="download-primary-row">
+                    <a
+                      mat-flat-button
+                      class="download-btn"
+                      [href]="stable.htmlUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                      View {{ stable.tag }} assets on GitHub
+                    </a>
+                  </div>
+                }
+              } @else {
+                <div class="download-empty-state">
+                  <p>
+                    Prebuilt {{ selectedPlatformInfo().label }} archives
+                    (<code>sigo-&lt;ver&gt;-{{ selectedPlatformInfo().id }}{{ selectedPlatformInfo().archiveExt }}</code>)
+                    will appear here automatically once the first tagged release is published.
+                  </p>
+                  <div class="download-fallback-actions">
+                    <a
+                      mat-flat-button
+                      class="download-btn"
+                      [href]="releasesPageUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                      GitHub Releases
+                    </a>
+                    <a
+                      mat-stroked-button
+                      href="https://github.com/waj334/sigo#building-sigo"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Build from Source
+                    </a>
+                  </div>
+                </div>
+              }
+            </mat-card>
+
+            <!-- Latest Nightly Build -->
+            <mat-card appearance="outlined" class="download-card download-card-nightly">
+              <div class="download-card-head">
+                <div>
+                  <div class="download-channel">
+                    <mat-icon aria-hidden="true">bolt</mat-icon>
+                    <h3>Latest Nightly</h3>
+                  </div>
+                  <p class="download-channel-desc">
+                    Automated build from <code>development</code> with the newest compiler,
+                    runtime, and target improvements.
+                  </p>
+                </div>
+                <div class="download-badges">
+                  <span class="version-pill version-pill-gold">
+                    {{ releases().latestNightly?.tag ?? 'Coming soon' }}
+                  </span>
+                  <span class="version-pill version-pill-muted">
+                    Go {{ releases().latestNightly?.goVersion ?? releases().goVersion }}
+                  </span>
+                </div>
+              </div>
+
+              @if (releases().latestNightly; as nightly) {
+                @if (nightly.publishedAt) {
+                  <div class="download-meta-line">
+                    Built {{ formatDate(nightly.publishedAt) }} ·
+                    <a
+                      class="inline-link"
+                      [href]="nightly.htmlUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Build details
+                    </a>
+                  </div>
+                }
+
+                @if (nightlyAsset(); as asset) {
+                  <div class="download-primary-row">
+                    <a
+                      mat-stroked-button
+                      class="download-btn download-btn-nightly"
+                      [href]="asset.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>download</mat-icon>
+                      Download Nightly ({{ selectedPlatformInfo().shortLabel }})
+                    </a>
+                    <div class="download-asset-meta">
+                      <code>{{ asset.name }}</code>
+                      @if (formatSize(asset.size)) {
+                        <span>· {{ formatSize(asset.size) }}</span>
+                      }
+                      @if (asset.sha256Url) {
+                        <span>·</span>
+                        <a
+                          class="inline-link"
+                          [href]="asset.sha256Url"
+                          target="_blank"
+                          rel="noopener"
+                        >
+                          SHA-256
+                        </a>
+                      }
+                    </div>
+                  </div>
+                } @else {
+                  <div class="download-primary-row">
+                    <a
+                      mat-stroked-button
+                      class="download-btn download-btn-nightly"
+                      [href]="nightly.htmlUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                      View {{ nightly.tag }} assets on GitHub
+                    </a>
+                  </div>
+                }
+              } @else {
+                <div class="download-empty-state">
+                  <p>
+                    Nightly {{ selectedPlatformInfo().label }} archives
+                    (<code>sigo-nightly-{{ selectedPlatformInfo().id }}{{ selectedPlatformInfo().archiveExt }}</code>)
+                    will appear here automatically once nightly releases are published.
+                  </p>
+                  <div class="download-fallback-actions">
+                    <a
+                      mat-stroked-button
+                      class="download-btn download-btn-nightly"
+                      [href]="releasesPageUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                      View Releases
+                    </a>
+                    <a
+                      mat-button
+                      href="https://github.com/waj334/sigo/actions"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      CI Workflows ↗
+                    </a>
+                  </div>
+                </div>
+              }
+            </mat-card>
+          </div>
+        </mat-card>
+      </section>
+
+      <!-- Proof Strip -->
+      <div class="proof-strip">
+        <mat-card appearance="outlined" class="proof-card">
+          <div class="proof-value">3 ISA Families</div>
+          <div class="proof-label">ARM Cortex-M, RISC-V RV32, and Xtensa LX6/LX7</div>
+        </mat-card>
+        <mat-card appearance="outlined" class="proof-card">
+          <div class="proof-value">GoIR → LLVM</div>
+          <div class="proof-label">Dedicated MLIR dialect with escape &amp; static-data passes</div>
+        </mat-card>
+        <mat-card appearance="outlined" class="proof-card">
+          <div class="proof-value">{{ boards().length }} Board Packages</div>
+          <div class="proof-label">Silkscreen pins, LEDs, buses &amp; radios in pkg.si-go.dev/board</div>
+        </mat-card>
+        <mat-card appearance="outlined" class="proof-card">
+          <div class="proof-value">Zero-Hardware QEMU</div>
+          <div class="proof-label">Run firmware and standard *_test.go suites out of the box</div>
+        </mat-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compiler Pipeline -->
+  <section id="pipeline" class="pipeline-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Compiler Architecture</span>
+        <h2 class="section-title">From Go to bare-metal machine code</h2>
+        <p class="section-desc">
+          SiGo lowers Go through a dedicated MLIR dialect before handing off to LLVM—preserving
+          high-level Go semantics for escape analysis, static flash placement, and dead-code
+          elimination.
+        </p>
+      </div>
+
+      <div class="pipeline-grid">
+        @for (stage of pipelineStages; track stage.step) {
+          <mat-card appearance="outlined" class="pipeline-card">
+            <div class="pipeline-top">
+              <span class="pipeline-step">STAGE {{ stage.step }}</span>
+              <mat-icon class="pipeline-icon" aria-hidden="true">{{ stage.icon }}</mat-icon>
+            </div>
+            <h3>{{ stage.title }}</h3>
+            <div class="pipeline-sub">{{ stage.subtitle }}</div>
+            <p>{{ stage.detail }}</p>
+          </mat-card>
+        }
+      </div>
+
+      <mat-card appearance="outlined" class="goir-card">
+        <div class="goir-header">
+          <div class="goir-intro">
+            <span class="section-kicker">GoIR Dialect</span>
+            <h3>Why GoIR? High-level Go semantics inside MLIR</h3>
+            <p>
+              Instead of lowering Go straight into low-level LLVM IR, SiGo emits
+              <strong>GoIR</strong>—a dedicated MLIR dialect with first-class Go types and
+              operations for slices, interfaces, maps, channels, closures, goroutines, and
+              <code>defer</code>/<code>recover</code>. Keeping Go's structure intact enables
+              language-aware passes (escape analysis, static literal promotion into flash, global
+              dead-code elimination) before lowering to runtime calls and LLVM IR.
+            </p>
+          </div>
+
+          <a
+            mat-stroked-button
+            href="https://github.com/waj334/sigo/tree/development/goir"
+            target="_blank"
+            rel="noopener"
+          >
+            View GoIR Source
+            <mat-icon iconPositionEnd>open_in_new</mat-icon>
+          </a>
+        </div>
+
+        <div class="goir-compare" aria-label="Go to GoIR representation comparison">
+          <div class="goir-code-box">
+            <div class="goir-code-head">
+              <span>{{ goirComparison.goFile }}</span>
+              <span class="code-badge code-badge-cyan">Go</span>
+            </div>
+            <pre class="code-pre"><code>@for (line of goirGoLines; track $index) {<span class="code-line">@for (tok of line; track $index) {<span [class]="tok.kind === 'plain' ? '' : 'tok-' + tok.kind">{{ tok.text }}</span>}</span>}</code></pre>
+          </div>
+
+          <div class="goir-arrow" aria-hidden="true">
+            <mat-icon class="goir-arrow-desktop">arrow_forward</mat-icon>
+            <mat-icon class="goir-arrow-mobile">arrow_downward</mat-icon>
+          </div>
+
+          <div class="goir-code-box">
+            <div class="goir-code-head">
+              <span>sigoc build --dump-ir</span>
+              <span class="code-badge">GoIR</span>
+            </div>
+            <pre class="code-pre"><code>@for (line of goirIrLines; track $index) {<span class="code-line">@for (tok of line; track $index) {<span [class]="tok.kind === 'plain' ? '' : 'tok-' + tok.kind">{{ tok.text }}</span>}</span>}</code></pre>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Core Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Capabilities</span>
+        <h2 class="section-title">Everything you need to build real firmware in Go</h2>
+        <p class="section-desc">
+          Designed from the ground up for embedded developers—balancing high-level Go ergonomics
+          with deterministic hardware control, deep debugging, and modern IDE &amp; AI workflows.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        @for (feat of features; track feat.id) {
+          <mat-card appearance="outlined" class="feature-card">
+            <div class="feature-card-top">
+              <div class="feature-icon" aria-hidden="true">
+                <mat-icon>{{ feat.icon }}</mat-icon>
+              </div>
+              @if (feat.badge) {
+                <span class="feature-badge">{{ feat.badge }}</span>
+              }
+            </div>
+
+            <h3>{{ feat.title }}</h3>
+            <p>{{ feat.summary }}</p>
+
+            <mat-divider></mat-divider>
+
+            <ul class="feature-list">
+              @for (item of feat.highlights; track item) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          </mat-card>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Supported Architectures & Boards -->
+  <section id="targets" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Hardware Support</span>
+        <h2 class="section-title">One Go codebase across ARM, RISC-V, and Xtensa</h2>
+        <p class="section-desc">
+          Standardized generic HAL interfaces in <code>pkg.si-go.dev/chip</code> and silkscreen
+          board packages in <code>pkg.si-go.dev/board</code> let drivers stay portable with zero
+          interface dispatch overhead.
+        </p>
+      </div>
+
+      <div class="arch-grid">
+        @for (arch of archFamilies; track arch.id) {
+          <mat-card appearance="outlined" class="arch-card">
+            <h3>{{ arch.name }}</h3>
+            <p class="arch-tagline">{{ arch.tagline }}</p>
+            <ul class="target-list">
+              @for (t of arch.targets; track t.label) {
+                <li>
+                  <span>{{ t.label }}</span>
+                  <span class="target-detail">{{ t.detail }}</span>
+                </li>
+              }
+            </ul>
+            <p class="arch-notes">{{ arch.notes }}</p>
+          </mat-card>
+        }
+      </div>
+
+      <mat-card appearance="outlined" class="board-explorer">
+        <div class="board-explorer-header">
+          <div>
+            <h3>Board Support Packages ({{ filteredBoards().length }} of {{ boards().length }})</h3>
+            <p>
+              Import a board package from <code>pkg.si-go.dev/board</code> for named pins,
+              buses, displays, and integrated Wi-Fi/BLE radios.
+            </p>
+          </div>
+
+          <a
+            mat-stroked-button
+            [href]="boardsRepoUrl"
+            target="_blank"
+            rel="noopener"
+          >
+            View on GitHub
+            <mat-icon iconPositionEnd>open_in_new</mat-icon>
+          </a>
+        </div>
+
+        <div class="board-controls">
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="board-search-field"
+          >
+            <mat-icon matPrefix>search</mat-icon>
+            <input
+              matInput
+              type="search"
+              placeholder="Filter by board, MCU, feature..."
+              aria-label="Filter board support packages"
+              [value]="boardSearch()"
+              (input)="onBoardSearch($event)"
+            />
+            @if (boardSearch()) {
+              <button
+                type="button"
+                mat-icon-button
+                matSuffix
+                aria-label="Clear search"
+                (click)="clearBoardSearch()"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </mat-form-field>
+
+          <mat-chip-listbox
+            aria-label="Filter boards by architecture"
+            [value]="selectedArch()"
+            (change)="onArchChange($event.value)"
+          >
+            <mat-chip-option value="all">All</mat-chip-option>
+            <mat-chip-option value="arm">ARM Cortex-M</mat-chip-option>
+            <mat-chip-option value="riscv">RISC-V</mat-chip-option>
+            <mat-chip-option value="xtensa">Xtensa</mat-chip-option>
+          </mat-chip-listbox>
+        </div>
+
+        @if (visibleBoards().length > 0) {
+          <div class="boards-grid">
+            @for (board of visibleBoards(); track board.pkg) {
+              <a class="board-link" [href]="board.url" target="_blank" rel="noopener">
+                <mat-card appearance="outlined" class="board-card">
+                  <div class="board-card-top">
+                    <span class="board-name">{{ board.name }}</span>
+                    <span class="board-mcu">{{ board.mcu }}</span>
+                  </div>
+                  <div class="board-pkg">
+                    <span>pkg.si-go.dev/board/{{ board.pkg }}</span>
+                    <mat-icon class="board-ext-icon" aria-hidden="true">open_in_new</mat-icon>
+                  </div>
+                  <p class="board-features">{{ board.features }}</p>
+                  <mat-chip-set class="board-cpus" aria-label="CPU targets">
+                    @for (cpu of board.cpus; track cpu) {
+                      <mat-chip class="cpu-mat-chip">--cpu {{ cpu }}</mat-chip>
+                    }
+                  </mat-chip-set>
+                </mat-card>
+              </a>
+            }
+          </div>
+        } @else {
+          <div class="boards-empty">
+            <p>No boards matched "{{ boardSearch() }}".</p>
+            <button type="button" mat-stroked-button (click)="clearBoardSearch()">
+              Clear search
+            </button>
+          </div>
+        }
+
+        @if (hasHiddenBoards() || canCollapseBoards()) {
+          <div class="boards-footer">
+            <button type="button" mat-stroked-button (click)="toggleShowAllBoards()">
+              @if (hasHiddenBoards()) {
+                Show all {{ filteredBoards().length }} boards
+              } @else {
+                Show fewer boards
+              }
+            </button>
+          </div>
+        }
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Developer Workflow -->
+  <section id="workflow" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Developer Experience</span>
+        <h2 class="section-title">Build, test, flash, and debug from one CLI</h2>
+        <p class="section-desc">
+          Start in seconds with QEMU semihosting, run standard Go tests on target, flash over
+          SWD/JTAG/USB/UF2, or connect AI coding agents directly through <code>sigoc mcp</code>.
+        </p>
+      </div>
+
+      <mat-card appearance="outlined" class="workflow-panel">
+        <mat-tab-group
+          [selectedIndex]="activeWorkflowIndex()"
+          (selectedIndexChange)="activeWorkflowIndex.set($event)"
+        >
+          @for (tab of workflowTabs; track tab.id) {
+            <mat-tab [label]="tab.label">
+              <div class="workflow-body">
+                <div>
+                  <p class="workflow-subtitle">{{ tab.subtitle }}</p>
+                  <div class="cmd-box">
+                    <div class="cmd-box-head">
+                      <span>shell</span>
+                      <button
+                        type="button"
+                        mat-icon-button
+                        matTooltip="Copy commands"
+                        aria-label="Copy commands"
+                        (click)="copyText('commands', tab.command)"
+                      >
+                        <mat-icon>content_copy</mat-icon>
+                      </button>
+                    </div>
+                    <pre><code>{{ tab.command }}</code></pre>
+                  </div>
+                </div>
+
+                <div class="terminal-box">
+                  <div class="terminal-bar">
+                    <span class="term-dot"></span>
+                    <span class="term-dot"></span>
+                    <span class="term-dot"></span>
+                    <span class="term-title">sigoc — output</span>
+                  </div>
+                  <pre><code>{{ tab.output }}</code></pre>
+                </div>
+              </div>
+            </mat-tab>
+          }
+        </mat-tab-group>
+      </mat-card>
+    </div>
+  </section>
+
+  <!-- Ecosystem -->
+  <section id="ecosystem" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Open Ecosystem</span>
+        <h2 class="section-title">Modular Go packages from silicon to application</h2>
+        <p class="section-desc">
+          Standard Go modules keep chip definitions, board wiring, and peripheral drivers cleanly
+          separated and versioned with <code>go.mod</code>.
+        </p>
+      </div>
+
+      <div class="repos-grid">
+        @for (repo of repositories; track repo.name) {
+          <a class="repo-link" [href]="repo.url" target="_blank" rel="noopener">
+            <mat-card appearance="outlined" class="repo-card">
+              <div class="repo-top">
+                <span class="repo-name">{{ repo.name }}</span>
+                <span class="repo-tag">
+                  {{ repo.name === 'board' ? boards().length + ' Board Packages' : repo.tag }}
+                </span>
+              </div>
+              <span class="repo-mod">{{ repo.modulePath }}</span>
+              <p>{{ repo.description }}</p>
+            </mat-card>
+          </a>
+        }
+      </div>
+
+      <mat-card appearance="outlined" class="spotlight-card">
+        <div class="spotlight-inner">
+          <div class="spotlight-copy">
+            <span class="section-kicker">Reference Firmware</span>
+            <h3>Arduino GIGA R1 WiFi Dual-Core Application</h3>
+            <p>
+              A complete production-style firmware running Cortex-M7 (application, HTTPS over TLS,
+              MQTT, DSI touch display, ATECC608A secure element, external SDRAM &amp; QSPI CMSIS
+              flash loader) alongside Cortex-M4 running the CYW4343W Wi-Fi driver over IPC.
+            </p>
+          </div>
+          <a
+            mat-flat-button
+            class="hero-cta-btn"
+            href="https://github.com/waj334/sigo-arduino-giga-r1-example"
+            target="_blank"
+            rel="noopener"
+          >
+            View Example Repo
+            <mat-icon iconPositionEnd>open_in_new</mat-icon>
+          </a>
+        </div>
+      </mat-card>
+    </div>
+  </section>
+</main>

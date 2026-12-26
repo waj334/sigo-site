@@ -1,0 +1,129 @@
+<main id="top" class="docs-main">
+  <div class="container docs-container">
+    <!-- Mobile guide picker -->
+    <nav class="docs-mobile-nav" aria-label="Documentation guides">
+      @for (doc of catalog; track doc.slug) {
+        <a
+          class="docs-mobile-pill"
+          [routerLink]="['/docs', doc.slug]"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <mat-icon aria-hidden="true">{{ doc.icon }}</mat-icon>
+          <span>{{ doc.shortTitle }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="docs-layout">
+      <!-- Left sidebar -->
+      <aside class="docs-sidebar" aria-label="Documentation navigation">
+        <div class="docs-sidebar-inner">
+          <div class="docs-sidebar-heading">Documentation</div>
+          <nav class="docs-nav-list">
+            @for (doc of catalog; track doc.slug) {
+              <a
+                class="docs-nav-item"
+                [routerLink]="['/docs', doc.slug]"
+                routerLinkActive="is-active"
+                [routerLinkActiveOptions]="{ exact: true }"
+              >
+                <mat-icon class="docs-nav-icon" aria-hidden="true">{{ doc.icon }}</mat-icon>
+                <span>{{ doc.shortTitle }}</span>
+              </a>
+            }
+          </nav>
+
+          <mat-divider></mat-divider>
+
+          <a class="docs-back-home" routerLink="/">
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+            <span>Back to Home</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Main rendered markdown column -->
+      <div class="docs-content-col">
+        <div class="docs-topbar">
+          <div class="docs-breadcrumb">
+            <a routerLink="/">Home</a>
+            <span class="docs-breadcrumb-sep" aria-hidden="true">/</span>
+            <a routerLink="/docs/index">Docs</a>
+            @if (activeDoc().slug !== 'index') {
+              <span class="docs-breadcrumb-sep" aria-hidden="true">/</span>
+              <span class="docs-breadcrumb-current">{{ activeDoc().shortTitle }}</span>
+            }
+          </div>
+
+          <a
+            class="docs-source-link"
+            [href]="activeDoc().githubUrl"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>View source on GitHub</span>
+            <mat-icon aria-hidden="true">open_in_new</mat-icon>
+          </a>
+        </div>
+
+        <mat-card appearance="outlined" class="docs-article-card">
+          <article
+            class="doc-prose"
+            [innerHTML]="safeHtml()"
+            (click)="onArticleClick($event)"
+          ></article>
+        </mat-card>
+
+        <nav class="docs-pager" aria-label="Guide pagination">
+          @if (prevDoc(); as prev) {
+            <a class="docs-pager-link" [routerLink]="['/docs', prev.slug]">
+              <mat-card appearance="outlined" class="docs-pager-card">
+                <span class="docs-pager-label">
+                  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+                  Previous
+                </span>
+                <span class="docs-pager-title">{{ prev.title }}</span>
+              </mat-card>
+            </a>
+          } @else {
+            <div></div>
+          }
+
+          @if (nextDoc(); as next) {
+            <a class="docs-pager-link docs-pager-next" [routerLink]="['/docs', next.slug]">
+              <mat-card appearance="outlined" class="docs-pager-card">
+                <span class="docs-pager-label">
+                  Next
+                  <mat-icon aria-hidden="true">arrow_forward</mat-icon>
+                </span>
+                <span class="docs-pager-title">{{ next.title }}</span>
+              </mat-card>
+            </a>
+          }
+        </nav>
+      </div>
+
+      <!-- Sticky right-hand "On this page" TOC -->
+      @if (rendered().toc.length > 0) {
+        <aside class="docs-toc" aria-label="On this page">
+          <div class="docs-toc-inner">
+            <div class="docs-toc-heading">On this page</div>
+            <ul class="docs-toc-list">
+              @for (item of rendered().toc; track item.id) {
+                <li [class.docs-toc-sub]="item.level === 3">
+                  <a
+                    [href]="'#' + item.id"
+                    (click)="jumpToHeading($event, item.id)"
+                  >
+                    {{ item.text }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        </aside>
+      }
+    </div>
+  </div>
+</main>

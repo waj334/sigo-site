@@ -3,26 +3,24 @@
 <div class="page-shell">
   <mat-toolbar class="site-header">
     <div class="container nav-inner">
-      <a class="brand" href="#top">
-        <img class="brand-logo" src="sigo-logo.svg" alt="SiGo gopher logo" width="36" height="36" />
-        <span>SiGo</span>
-        <span class="brand-tag">GoIR · LLVM</span>
+      <a class="brand" routerLink="/" aria-label="SiGo home">
+        <img class="brand-wordmark" src="sigo-wordmark.svg" alt="SiGo" height="30" />
       </a>
 
       <nav class="nav-links" aria-label="Primary">
-        <a mat-button href="#pipeline">Architecture</a>
-        <a mat-button href="#features">Features</a>
-        <a mat-button href="#targets">Targets</a>
-        <a mat-button href="#workflow">Workflow</a>
-        <a mat-button href="#ecosystem">Ecosystem</a>
+        <a mat-button routerLink="/" fragment="download">Download</a>
+        <a mat-button routerLink="/" fragment="pipeline">Architecture</a>
+        <a mat-button routerLink="/" fragment="features">Features</a>
+        <a mat-button routerLink="/" fragment="targets">Targets</a>
+        <a mat-button routerLink="/" fragment="workflow">Workflow</a>
+        <a mat-button routerLink="/" fragment="ecosystem">Ecosystem</a>
       </nav>
 
       <div class="nav-actions">
         <a
           mat-stroked-button
-          href="https://github.com/waj334/sigo/blob/development/docs/index.md"
-          target="_blank"
-          rel="noopener"
+          routerLink="/docs"
+          routerLinkActive="nav-docs-active"
         >
           <mat-icon>menu_book</mat-icon>
           Docs
@@ -49,18 +47,14 @@
       </button>
 
       <mat-menu #mobileMenu="matMenu">
-        <a mat-menu-item href="#pipeline">Architecture</a>
-        <a mat-menu-item href="#features">Features</a>
-        <a mat-menu-item href="#targets">Targets</a>
-        <a mat-menu-item href="#workflow">Workflow</a>
-        <a mat-menu-item href="#ecosystem">Ecosystem</a>
+        <a mat-menu-item routerLink="/" fragment="download">Download</a>
+        <a mat-menu-item routerLink="/" fragment="pipeline">Architecture</a>
+        <a mat-menu-item routerLink="/" fragment="features">Features</a>
+        <a mat-menu-item routerLink="/" fragment="targets">Targets</a>
+        <a mat-menu-item routerLink="/" fragment="workflow">Workflow</a>
+        <a mat-menu-item routerLink="/" fragment="ecosystem">Ecosystem</a>
         <mat-divider></mat-divider>
-        <a
-          mat-menu-item
-          href="https://github.com/waj334/sigo/blob/development/docs/index.md"
-          target="_blank"
-          rel="noopener"
-        >
+        <a mat-menu-item routerLink="/docs">
           <mat-icon>menu_book</mat-icon>
           <span>Documentation</span>
         </a>
@@ -77,407 +71,18 @@
     </div>
   </mat-toolbar>
 
-  <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-grid">
-          <div>
-            <div class="eyebrow">
-              <span class="eyebrow-dot" aria-hidden="true"></span>
-              <span>ARM Cortex-M · RISC-V RV32 · Xtensa LX6/LX7</span>
-            </div>
-
-            <h1 class="hero-title">
-              Go compiled straight to
-              <span class="text-gradient">bare-metal silicon.</span>
-            </h1>
-
-            <p class="hero-subtitle">
-              SiGo is a Go compiler and complete embedded toolchain powered by MLIR (GoIR) and LLVM.
-              Write idiomatic Go 1.26—goroutines, channels, generics, closures, and standard
-              tests—and deploy directly to microcontrollers with zero RTOS boilerplate.
-            </p>
-
-            <div class="hero-actions">
-              <a mat-flat-button class="hero-cta-btn" href="#workflow">
-                <mat-icon>rocket_launch</mat-icon>
-                Get Started
-              </a>
-              <a mat-stroked-button class="hero-cta-btn" href="#targets">
-                <mat-icon>memory</mat-icon>
-                Explore Targets
-              </a>
-              <a
-                mat-button
-                class="hero-cta-btn"
-                href="https://github.com/waj334/sigo"
-                target="_blank"
-                rel="noopener"
-              >
-                GitHub
-                <mat-icon iconPositionEnd>open_in_new</mat-icon>
-              </a>
-            </div>
-
-            <mat-card appearance="outlined" class="hero-mascot-card">
-              <div class="hero-mascot-strip">
-                <img
-                  class="hero-mascot-img"
-                  src="sigo-logo.svg"
-                  alt="SiGo mascot holding a silicon microchip"
-                  width="56"
-                  height="56"
-                />
-                <p class="hero-mascot-text">
-                  <strong>One toolchain from code to chip:</strong>
-                  <code>sigoc</code> bundles Clang, LLD, target sysroots, QEMU testing, multi-probe
-                  flashing, goroutine-aware DAP/GDB debugging, and an MCP server for AI agents.
-                </p>
-              </div>
-            </mat-card>
-          </div>
-
-          <!-- Interactive Code Showcase -->
-          <mat-card appearance="outlined" class="code-window" aria-label="Interactive SiGo code examples">
-            <mat-tab-group
-              [selectedIndex]="activeExampleIndex()"
-              (selectedIndexChange)="activeExampleIndex.set($event)"
-            >
-              @for (ex of codeExamples; track ex.id; let idx = $index) {
-                <mat-tab [label]="ex.label">
-                  <div class="code-window-meta">
-                    <div class="code-filename">
-                      <span>{{ ex.filename }}</span>
-                      <span class="code-badge">{{ ex.badge }}</span>
-                    </div>
-                    <button
-                      type="button"
-                      mat-icon-button
-                      matTooltip="Copy source code"
-                      aria-label="Copy source code"
-                      (click)="copyText(ex.filename, ex.code)"
-                    >
-                      <mat-icon>content_copy</mat-icon>
-                    </button>
-                  </div>
-
-                  <pre class="code-pre"><code>@for (line of tokenizedExamples[idx]; track $index) {<span class="code-line">@for (tok of line; track $index) {<span [class]="tok.kind === 'plain' ? '' : 'tok-' + tok.kind">{{ tok.text }}</span>}</span>}</code></pre>
-
-                  <div class="code-yaml-block">
-                    <div class="code-yaml-header">
-                      <span>{{ ex.targetFile }}</span>
-                      <span>module root config</span>
-                    </div>
-                    <pre class="code-yaml-pre"><code>{{ ex.targetYaml }}</code></pre>
-                  </div>
-
-                  <div class="code-footer-bar">
-                    <div class="code-run-cmd">
-                      <span class="prompt">$</span>{{ ex.command }}
-                    </div>
-                    <button
-                      type="button"
-                      mat-stroked-button
-                      (click)="copyText('command', ex.command)"
-                    >
-                      <mat-icon>content_copy</mat-icon>
-                      Copy cmd
-                    </button>
-                  </div>
-                  <p class="code-caption">{{ ex.description }}</p>
-                </mat-tab>
-              }
-            </mat-tab-group>
-          </mat-card>
-        </div>
-
-        <!-- Proof Strip -->
-        <div class="proof-strip">
-          <mat-card appearance="outlined" class="proof-card">
-            <div class="proof-value">3 ISA Families</div>
-            <div class="proof-label">ARM Cortex-M, RISC-V RV32, and Xtensa LX6/LX7</div>
-          </mat-card>
-          <mat-card appearance="outlined" class="proof-card">
-            <div class="proof-value">GoIR → LLVM 23</div>
-            <div class="proof-label">Dedicated MLIR dialect with escape &amp; static-data passes</div>
-          </mat-card>
-          <mat-card appearance="outlined" class="proof-card">
-            <div class="proof-value">26+ Board Packages</div>
-            <div class="proof-label">Silkscreen pins, LEDs, buses &amp; radios in pkg.si-go.dev/board</div>
-          </mat-card>
-          <mat-card appearance="outlined" class="proof-card">
-            <div class="proof-value">Zero-Hardware QEMU</div>
-            <div class="proof-label">Run firmware and standard *_test.go suites out of the box</div>
-          </mat-card>
-        </div>
-      </div>
-    </section>
-
-    <!-- Compiler Pipeline -->
-    <section id="pipeline" class="pipeline-section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Compiler Architecture</span>
-          <h2 class="section-title">From Go 1.26 to bare-metal machine code</h2>
-          <p class="section-desc">
-            SiGo lowers Go through a dedicated MLIR dialect before handing off to LLVM—preserving
-            high-level Go semantics for escape analysis, static flash placement, MPU nil guards, and
-            zero-runtime freestanding checks.
-          </p>
-        </div>
-
-        <div class="pipeline-grid">
-          @for (stage of pipelineStages; track stage.step) {
-            <mat-card appearance="outlined" class="pipeline-card">
-              <div class="pipeline-top">
-                <span class="pipeline-step">STAGE {{ stage.step }}</span>
-                <mat-icon class="pipeline-icon" aria-hidden="true">{{ stage.icon }}</mat-icon>
-              </div>
-              <h3>{{ stage.title }}</h3>
-              <div class="pipeline-sub">{{ stage.subtitle }}</div>
-              <p>{{ stage.detail }}</p>
-            </mat-card>
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Features -->
-    <section id="features" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Capabilities</span>
-          <h2 class="section-title">Everything you need to build real firmware in Go</h2>
-          <p class="section-desc">
-            Designed from the ground up for embedded developers—balancing high-level Go ergonomics
-            with deterministic hardware control, deep debugging, and modern IDE &amp; AI workflows.
-          </p>
-        </div>
-
-        <div class="features-grid">
-          @for (feat of features; track feat.id) {
-            <mat-card appearance="outlined" class="feature-card">
-              <div class="feature-card-top">
-                <div class="feature-icon" aria-hidden="true">
-                  <mat-icon>{{ feat.icon }}</mat-icon>
-                </div>
-                @if (feat.badge) {
-                  <span class="feature-badge">{{ feat.badge }}</span>
-                }
-              </div>
-
-              <h3>{{ feat.title }}</h3>
-              <p>{{ feat.summary }}</p>
-
-              <mat-divider></mat-divider>
-
-              <ul class="feature-list">
-                @for (item of feat.highlights; track item) {
-                  <li>{{ item }}</li>
-                }
-              </ul>
-            </mat-card>
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- Supported Architectures & Boards -->
-    <section id="targets" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Hardware Support</span>
-          <h2 class="section-title">One Go codebase across ARM, RISC-V, and Xtensa</h2>
-          <p class="section-desc">
-            Standardized generic HAL interfaces in <code>pkg.si-go.dev/chip</code> and silkscreen
-            board packages in <code>pkg.si-go.dev/board</code> let drivers stay portable with zero
-            interface dispatch overhead.
-          </p>
-        </div>
-
-        <div class="arch-grid">
-          @for (arch of archFamilies; track arch.id) {
-            <mat-card appearance="outlined" class="arch-card">
-              <h3>{{ arch.name }}</h3>
-              <p class="arch-tagline">{{ arch.tagline }}</p>
-              <ul class="target-list">
-                @for (t of arch.targets; track t.label) {
-                  <li>
-                    <span>{{ t.label }}</span>
-                    <span class="target-detail">{{ t.detail }}</span>
-                  </li>
-                }
-              </ul>
-              <p class="arch-notes">{{ arch.notes }}</p>
-            </mat-card>
-          }
-        </div>
-
-        <mat-card appearance="outlined" class="board-explorer">
-          <div class="board-explorer-top">
-            <div>
-              <h3>Board Support Packages ({{ filteredBoards().length }} shown)</h3>
-              <p>
-                Import a board package from <code>pkg.si-go.dev/board</code> for named pins,
-                buses, displays, and integrated Wi-Fi/BLE radios.
-              </p>
-            </div>
-
-            <mat-chip-listbox
-              aria-label="Filter boards by architecture"
-              [value]="selectedArch()"
-              (change)="onArchChange($event.value)"
-            >
-              <mat-chip-option value="all">All</mat-chip-option>
-              <mat-chip-option value="arm">ARM Cortex-M</mat-chip-option>
-              <mat-chip-option value="riscv">RISC-V</mat-chip-option>
-              <mat-chip-option value="xtensa">Xtensa</mat-chip-option>
-            </mat-chip-listbox>
-          </div>
-
-          <div class="boards-grid">
-            @for (board of filteredBoards(); track board.pkg) {
-              <mat-card appearance="outlined" class="board-card">
-                <div class="board-card-top">
-                  <span class="board-name">{{ board.name }}</span>
-                  <span class="board-mcu">{{ board.mcu }}</span>
-                </div>
-                <div class="board-pkg">pkg.si-go.dev/board/{{ board.pkg }}</div>
-                <p class="board-features">{{ board.features }}</p>
-                <mat-chip-set class="board-cpus" aria-label="CPU targets">
-                  @for (cpu of board.cpus; track cpu) {
-                    <mat-chip class="cpu-mat-chip">--cpu {{ cpu }}</mat-chip>
-                  }
-                </mat-chip-set>
-              </mat-card>
-            }
-          </div>
-        </mat-card>
-      </div>
-    </section>
-
-    <!-- Developer Workflow -->
-    <section id="workflow" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Developer Experience</span>
-          <h2 class="section-title">Build, test, flash, and debug from one CLI</h2>
-          <p class="section-desc">
-            Start in seconds with QEMU semihosting, run standard Go tests on target, flash over
-            SWD/JTAG/USB/UF2, or connect AI coding agents directly through <code>sigoc mcp</code>.
-          </p>
-        </div>
-
-        <mat-card appearance="outlined" class="workflow-panel">
-          <mat-tab-group
-            [selectedIndex]="activeWorkflowIndex()"
-            (selectedIndexChange)="activeWorkflowIndex.set($event)"
-          >
-            @for (tab of workflowTabs; track tab.id) {
-              <mat-tab [label]="tab.label">
-                <div class="workflow-body">
-                  <div>
-                    <p class="workflow-subtitle">{{ tab.subtitle }}</p>
-                    <div class="cmd-box">
-                      <div class="cmd-box-head">
-                        <span>shell</span>
-                        <button
-                          type="button"
-                          mat-icon-button
-                          matTooltip="Copy commands"
-                          aria-label="Copy commands"
-                          (click)="copyText('commands', tab.command)"
-                        >
-                          <mat-icon>content_copy</mat-icon>
-                        </button>
-                      </div>
-                      <pre><code>{{ tab.command }}</code></pre>
-                    </div>
-                  </div>
-
-                  <div class="terminal-box">
-                    <div class="terminal-bar">
-                      <span class="term-dot"></span>
-                      <span class="term-dot"></span>
-                      <span class="term-dot"></span>
-                      <span class="term-title">sigoc — output</span>
-                    </div>
-                    <pre><code>{{ tab.output }}</code></pre>
-                  </div>
-                </div>
-              </mat-tab>
-            }
-          </mat-tab-group>
-        </mat-card>
-      </div>
-    </section>
-
-    <!-- Ecosystem -->
-    <section id="ecosystem" class="section">
-      <div class="container">
-        <div class="section-header">
-          <span class="section-kicker">Open Ecosystem</span>
-          <h2 class="section-title">Modular Go packages from silicon to application</h2>
-          <p class="section-desc">
-            Standard Go modules keep chip definitions, board wiring, and peripheral drivers cleanly
-            separated and versioned with <code>go.mod</code>.
-          </p>
-        </div>
-
-        <div class="repos-grid">
-          @for (repo of repositories; track repo.name) {
-            <a class="repo-link" [href]="repo.url" target="_blank" rel="noopener">
-              <mat-card appearance="outlined" class="repo-card">
-                <div class="repo-top">
-                  <span class="repo-name">{{ repo.name }}</span>
-                  <span class="repo-tag">{{ repo.tag }}</span>
-                </div>
-                <span class="repo-mod">{{ repo.modulePath }}</span>
-                <p>{{ repo.description }}</p>
-              </mat-card>
-            </a>
-          }
-        </div>
-
-        <mat-card appearance="outlined" class="spotlight-card">
-          <div class="spotlight-inner">
-            <div class="spotlight-copy">
-              <span class="section-kicker">Reference Firmware</span>
-              <h3>Arduino GIGA R1 WiFi Dual-Core Application</h3>
-              <p>
-                A complete production-style firmware running Cortex-M7 (application, HTTPS over TLS,
-                MQTT, DSI touch display, ATECC608A secure element, external SDRAM &amp; QSPI CMSIS
-                flash loader) alongside Cortex-M4 running the CYW4343W Wi-Fi driver over IPC.
-              </p>
-            </div>
-            <a
-              mat-flat-button
-              class="hero-cta-btn"
-              href="https://github.com/waj334/sigo-arduino-giga-r1-example"
-              target="_blank"
-              rel="noopener"
-            >
-              View Example Repo
-              <mat-icon iconPositionEnd>open_in_new</mat-icon>
-            </a>
-          </div>
-        </mat-card>
-      </div>
-    </section>
-  </main>
+  <router-outlet></router-outlet>
 
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="#top">
-            <img class="brand-logo" src="sigo-logo.svg" alt="SiGo logo" width="32" height="32" />
-            <span>SiGo</span>
+          <a class="brand" routerLink="/" aria-label="SiGo home">
+            <img class="brand-wordmark" src="sigo-wordmark.svg" alt="SiGo" height="28" />
           </a>
           <p class="footer-brand-desc">
             A Go compiler and embedded language toolchain targeting ARM Cortex-M, RISC-V, and
-            Xtensa microcontrollers via MLIR (GoIR) and LLVM.
+            Xtensa microcontrollers via MLIR and LLVM.
           </p>
         </div>
 
@@ -486,7 +91,7 @@
           <ul>
             @for (doc of docLinks; track doc.title) {
               <li>
-                <a [href]="doc.href" target="_blank" rel="noopener">{{ doc.title }}</a>
+                <a [routerLink]="['/docs', doc.slug]">{{ doc.title }}</a>
               </li>
             }
           </ul>

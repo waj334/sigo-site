@@ -1,4 +1,30 @@
-export type ArchFilter = 'all' | 'arm' | 'riscv' | 'xtensa';
+import type { ArchFilter, ArchId } from './boards-parser';
+
+export {
+  BOARDS_README_URL,
+  BOARDS_REPO_URL,
+  parseBoardsReadme,
+  type ArchFilter,
+  type ArchId,
+  type BoardEntry,
+} from './boards-parser';
+export { GENERATED_BOARDS } from './boards.generated';
+export {
+  HOST_PLATFORMS,
+  SIGO_RELEASES_API_URL,
+  SIGO_RELEASES_PAGE_URL,
+  SIGO_RELEASE_WORKFLOW_URL,
+  detectHostPlatform,
+  formatBytes,
+  parseGitHubReleases,
+  parseGoVersionFromWorkflow,
+  type HostPlatformId,
+  type HostPlatformInfo,
+  type ReleaseAssetInfo,
+  type ReleaseChannelInfo,
+  type ReleasesCatalog,
+} from './releases-parser';
+export { GENERATED_RELEASES } from './releases.generated';
 
 export interface CodeExample {
   id: string;
@@ -22,21 +48,11 @@ export interface FeatureCard {
 }
 
 export interface ArchFamily {
-  id: Exclude<ArchFilter, 'all'>;
+  id: ArchId;
   name: string;
   tagline: string;
   targets: { label: string; detail: string }[];
   notes: string;
-}
-
-export interface BoardEntry {
-  name: string;
-  vendor: string;
-  pkg: string;
-  mcu: string;
-  cpus: string[];
-  archs: Exclude<ArchFilter, 'all'>[];
-  features: string;
 }
 
 export interface WorkflowTab {
@@ -67,9 +83,9 @@ export const PIPELINE_STAGES: PipelineStage[] = [
   {
     step: '01',
     icon: 'code',
-    title: 'Go 1.26 Source',
-    subtitle: 'Idiomatic Go + //sigo:*',
-    detail: 'Goroutines, channels, generics, closures, range-over-func, CGo, and hardware directives.',
+    title: 'Go Source',
+    subtitle: 'Idiomatic Go',
+    detail: 'Goroutines, channels, generics, closures, range-over-func, and CGo.',
   },
   {
     step: '02',
@@ -81,14 +97,14 @@ export const PIPELINE_STAGES: PipelineStage[] = [
   {
     step: '03',
     icon: 'tune',
-    title: 'GoIR (MLIR)',
-    subtitle: 'Custom MLIR Dialect',
-    detail: 'Escape analysis, static literal promotion, global DCE, MPU nilguard, and freestanding verification.',
+    title: 'Optimizer Pipeline',
+    subtitle: 'GoIR (MLIR) Passes',
+    detail: 'Transforms GoIR through escape analysis, static literal promotion, global DCE, and runtime lowering.',
   },
   {
     step: '04',
     icon: 'developer_board',
-    title: 'LLVM 23 + LLD',
+    title: 'LLVM + LLD',
     subtitle: 'Bundled Cross Toolchain',
     detail: 'Emits tight machine code linked with picolibc, compiler-rt, lwIP, and Mbed TLS sysroots.',
   },
@@ -101,10 +117,36 @@ export const PIPELINE_STAGES: PipelineStage[] = [
   },
 ];
 
+export const GOIR_COMPARISON = {
+  goFile: 'sample.go',
+  goCode: `func nextSample(ch chan int, gain int) int {
+\tselect {
+\tcase v := <-ch:
+\t\treturn clamp(v*gain + 1)
+\tdefault:
+\t\treturn fallback()
+\t}
+}`,
+  goirCode: `go.func @main.nextSample(%ch: !go.chan<!go.si>, %gain: !go.si) -> !go.si {
+  go.chan.select %ch[^recv] ^default, ^exit
+    {hasDefault, send = array<i1: false>} : (!go.chan<!go.si>) -> ()
+^recv:
+  %v = go.chan.recv %ch : (!go.chan<!go.si>) -> !go.si
+  %0 = muli %v, %gain : (!go.si, !go.si) -> !go.si
+  %1 = constant (1 : i64) : !go.si
+  %2 = addi %0, %1 : (!go.si, !go.si) -> !go.si
+  %3 = call @main.clamp(%2) : (!go.si) -> !go.si
+  return %3 : !go.si
+^default:
+  %4 = call @main.fallback() : () -> !go.si
+  return %4 : !go.si
+}`,
+};
+
 export const CODE_EXAMPLES: CodeExample[] = [
   {
     id: 'qemu',
-    label: 'Goroutines (QEMU)',
+    label: 'Goroutines',
     badge: 'Zero Hardware',
     filename: 'main.go',
     targetFile: 'target.yaml',
@@ -132,7 +174,7 @@ stackSize: 16384`,
   },
   {
     id: 'board',
-    label: 'RP2350 Board',
+    label: 'Board HAL',
     badge: 'ARM or RISC-V',
     filename: 'main.go',
     targetFile: 'target.yaml',
@@ -164,13 +206,58 @@ flash:
   programmer: uf2`,
   },
   {
+    id: 'asm',
+    label: 'Inline ASM',
+    badge: 'Checked Constraints',
+    filename: 'dsp.go',
+    targetFile: 'target.yaml',
+    description:
+      'Named {{operand}} templates, Out/In/InOut constraints, early-clobber Reserve, explicit clobbers, and typed GPR/FPU register classes.',
+    command: 'sigoc build -Oz -o firmware.elf .',
+    code: `package dsp
+
+import (
+\t"asm"
+\t"asm/register"
+)
+
+// Named outputs, early-clobber Reserve, and CC clobber.
+func addSub(x, y int32) (sum, diff int32) {
+\tasm.Inline(
+\t\t"adds {{sum}}, {{x}}, {{y}}\\n"+
+\t\t\t"subs {{diff}}, {{x}}, {{y}}",
+\t\tasm.Out(register.R, &sum, asm.Reserve),
+\t\tasm.Out(register.R, &diff),
+\t\tasm.In(register.R, x),
+\t\tasm.In(register.R, y),
+\t\tasm.Clobber(register.CC),
+\t)
+\treturn
+}
+
+// Tied InOut operand on FPU registers (register.T) + Alias.
+func fmaSqrt(a, b, acc float32) float32 {
+\tasm.Inline(
+\t\t"vfma.f32 {{acc}}, {{a}}, {{b}}\\n"+
+\t\t\t"vsqrt.f32 {{acc}}, {{acc}}",
+\t\tasm.InOut(register.T, asm.Alias("acc"), &acc),
+\t\tasm.In(register.T, a),
+\t\tasm.In(register.T, b),
+\t)
+\treturn acc
+}`,
+    targetYaml: `cpu: stm32h747xi
+float: hardfp
+opt: z`,
+  },
+  {
     id: 'lowlevel',
-    label: 'ISR & Inline ASM',
+    label: 'ISR & MMIO',
     badge: 'Bare-Metal Control',
     filename: 'irq.go',
     targetFile: 'target.yaml',
     description:
-      'Direct hardware control with linker sections, aligned DMA data, interrupt handlers, volatile MMIO, and checked inline assembly.',
+      'Direct hardware control with linker sections, aligned DMA data, interrupt handlers, volatile MMIO, and memory barriers.',
     command: 'sigoc build --size -o firmware.elf .',
     code: `package main
 
@@ -204,7 +291,7 @@ flash:
   },
   {
     id: 'test',
-    label: 'On-Target Tests',
+    label: 'Tests',
     badge: 'sigoc test',
     filename: 'channel_test.go',
     targetFile: 'target.yaml',
@@ -240,7 +327,7 @@ export const FEATURES: FeatureCard[] = [
       'Write idiomatic concurrent firmware with goroutines, channels, select, pull iterators, and multi-core SMP scheduling on dual-core chips like RP2040 and RP2350.',
     highlights: [
       'Per-goroutine stack sizing via //sigo:stacksize',
-      'Dual-core SMP & mixed Arm + RISC-V AMP on RP2350',
+      'Multi-core SMP & heterogeneous AMP scheduling',
       'ISR-safe atomic, critical section, and event.Signal primitives',
     ],
   },
@@ -249,11 +336,11 @@ export const FEATURES: FeatureCard[] = [
     icon: 'memory',
     title: 'Hardware-First Language Extensions',
     summary:
-      'Drop down to the metal without leaving Go. Control ELF placement, alignment, volatile registers, checked inline assembly, and zero-runtime freestanding builds.',
+      'Drop down to the metal without leaving Go. Control ELF placement, alignment, volatile registers, and checked inline assembly.',
     highlights: [
       '//sigo:interrupt, //sigo:section, //sigo:align, //go:embed',
       'volatile MMIO & constraint-checked asm.Inline',
-      'Optional Cortex-M MPU nilguard & freestanding .FLM loaders',
+      'Zero-cost generic HAL drivers with no interface dispatch',
     ],
   },
   {
@@ -275,8 +362,8 @@ export const FEATURES: FeatureCard[] = [
     summary:
       'Inspect live firmware on hardware or in QEMU with full Go type visibility, per-goroutine stacks, and decoded runtime panics and CPU fault registers.',
     highlights: [
-      'sigoc gdb with gdb.py pretty-printers & sigoc dap server',
-      'SEGGER Ozone RTOS awareness plugin (rtos.js)',
+      'sigoc gdb with Go type pretty-printers & sigoc dap server',
+      'Goroutines shown as threads with per-goroutine stepping',
       'Decoded CFSR/HFSR (Cortex-M), mcause (RISC-V), EXCCAUSE (Xtensa)',
     ],
   },
@@ -335,124 +422,13 @@ export const ARCH_FAMILIES: ArchFamily[] = [
   {
     id: 'xtensa',
     name: 'Xtensa LX6 / LX7',
-    tagline: 'Espressif Wi-Fi & BLE silicon with bundled LLVM 23 toolchain',
+    tagline: 'Espressif Wi-Fi & BLE silicon with bundled LLVM toolchain',
     targets: [
       { label: 'ESP32 (LX6)', detail: 'esp32 · Dual-core Wi-Fi + BLE' },
       { label: 'ESP32-S2 (LX7)', detail: 'esp32s2 · Native USB OTG + Wi-Fi' },
       { label: 'ESP32-S3 (LX7)', detail: 'esp32s3 · Dual-core Wi-Fi + BLE + USB' },
     ],
     notes: 'Normalized radio archives work directly with unmodified LLD and integrated ROM serial flashing.',
-  },
-];
-
-export const BOARDS: BoardEntry[] = [
-  {
-    name: 'Arduino GIGA R1 WiFi',
-    vendor: 'Arduino',
-    pkg: 'arduino/gigar1wifi',
-    mcu: 'STM32H747XI',
-    cpus: ['stm32h747xi', 'stm32h747xi-cm7', 'stm32h747xi-cm4'],
-    archs: ['arm'],
-    features: 'Dual Cortex-M7 + M4, CYW4343W Wi-Fi/BT, DSI Display, SDRAM, QSPI FLM, ATECC608A',
-  },
-  {
-    name: 'Raspberry Pi Pico 2 W',
-    vendor: 'Raspberry Pi',
-    pkg: 'raspberrypi/pico2w',
-    mcu: 'RP2350',
-    cpus: ['rp2350', 'rp2350-riscv'],
-    archs: ['arm', 'riscv'],
-    features: 'Dual Cortex-M33 / Hazard3 RISC-V, CYW43439 Wi-Fi & BLE, UF2, USB CDC',
-  },
-  {
-    name: 'PJRC Teensy 4.1',
-    vendor: 'PJRC',
-    pkg: 'pjrc/teensy41',
-    mcu: 'MIMXRT1062',
-    cpus: ['imxrt1062'],
-    archs: ['arm'],
-    features: '600 MHz Cortex-M7, 8 MB QSPI XIP, HalfKay HID flashing, dual 480 Mbps USB CDC',
-  },
-  {
-    name: 'Espressif ESP32-C3-DevKitM-1',
-    vendor: 'Espressif',
-    pkg: 'espressif/esp32c3devkitm1',
-    mcu: 'ESP32-C3-MINI-1',
-    cpus: ['esp32c3'],
-    archs: ['riscv'],
-    features: '160 MHz RV32IMC RISC-V, 2.4 GHz Wi-Fi & BLE 5.0 coex, WS2812 NeoPixel',
-  },
-  {
-    name: 'Arduino Nano ESP32',
-    vendor: 'Arduino',
-    pkg: 'arduino/nanoesp32',
-    mcu: 'ESP32-S3',
-    cpus: ['esp32s3'],
-    archs: ['xtensa'],
-    features: 'Dual Xtensa LX7, Wi-Fi & BLE, RGB LED, USB Serial/JTAG console',
-  },
-  {
-    name: 'Seeed XIAO nRF52840 Sense',
-    vendor: 'Seeed Studio',
-    pkg: 'seeed/xiaonrf52840sense',
-    mcu: 'nRF52840',
-    cpus: ['nrf52840'],
-    archs: ['arm'],
-    features: 'Cortex-M4F, BLE 5.4 / Thread / Zigbee / NFC, 6-axis IMU, PDM mic, QSPI flash',
-  },
-  {
-    name: 'Pimoroni Plasma 2350 W',
-    vendor: 'Pimoroni',
-    pkg: 'pimoroni/plasma2350w',
-    mcu: 'RP2350',
-    cpus: ['rp2350', 'rp2350-riscv'],
-    archs: ['arm', 'riscv'],
-    features: 'Dual Cortex-M33 / Hazard3, RM2 Wi-Fi & BLE, LED strip terminals, Qw/ST I2C',
-  },
-  {
-    name: 'Inland ESP32-WROOM USB-C',
-    vendor: 'Inland',
-    pkg: 'inland/esp32wroom',
-    mcu: 'ESP32-WROOM-32E',
-    cpus: ['esp32'],
-    archs: ['xtensa'],
-    features: 'Dual Xtensa LX6, 4 MB flash, Wi-Fi & BLE coex, dual 8-bit DAC',
-  },
-  {
-    name: 'Wemos S2 Mini',
-    vendor: 'Wemos',
-    pkg: 'wemos/s2mini',
-    mcu: 'ESP32-S2',
-    cpus: ['esp32s2'],
-    archs: ['xtensa'],
-    features: 'Xtensa LX7, 4 MB flash + optional 2 MB PSRAM, Wi-Fi, native USB OTG CDC',
-  },
-  {
-    name: 'Adafruit Feather M4 CAN',
-    vendor: 'Adafruit',
-    pkg: 'adafruit/featherm4can',
-    mcu: 'ATSAME51J19A',
-    cpus: ['atsame51j19a'],
-    archs: ['arm'],
-    features: 'Cortex-M4F, integrated CAN transceiver, NeoPixel, UART / SPI / I2C',
-  },
-  {
-    name: 'FANKE FK750M1-VBT6',
-    vendor: 'FANKE',
-    pkg: 'fanke/fk750m1',
-    mcu: 'STM32H750VBT6',
-    cpus: ['stm32h750vb'],
-    archs: ['arm'],
-    features: 'Cortex-M7, 8 MB QSPI XIP (qspi_boot + CMSIS loader), ST7789V display pins, microSD',
-  },
-  {
-    name: 'Waveshare RP2040-LCD-0.96',
-    vendor: 'Waveshare',
-    pkg: 'waveshare/rp2040lcd096',
-    mcu: 'RP2040',
-    cpus: ['rp2040'],
-    archs: ['arm'],
-    features: 'Dual Cortex-M0+, 160x80 ST7735S IPS LCD, 2 MB QSPI flash, LiPo charger',
   },
 ];
 
@@ -465,8 +441,8 @@ export const WORKFLOW_TABS: WorkflowTab[] = [
 sigoc build --size -o firmware.elf .
 sigoc flash .`,
     output: `$ sigoc doctor
-  sigoc      v0.1.0 (GoIR / LLVM 23)
-  host go    go1.26.0
+  sigoc      v0.1.0 (GoIR / LLVM)
+  host go    ok
   toolchain  clang, ld.lld, llvm-objcopy (bundled)
   sysroots   armv6m, armv7m, armv7em, armv8m, rv32imc, rv32imac, esp32, esp32s2, esp32s3
 
@@ -557,23 +533,27 @@ export const REPOSITORIES: RepoCard[] = [
 
 export const DOC_LINKS = [
   {
+    title: 'Overview',
+    slug: 'index',
+  },
+  {
     title: 'Getting Started',
-    href: 'https://github.com/waj334/sigo/blob/development/docs/quickstart.md',
+    slug: 'quickstart',
   },
   {
     title: 'Device Programming',
-    href: 'https://github.com/waj334/sigo/blob/development/docs/flashing.md',
+    slug: 'flashing',
   },
   {
     title: 'Language & Directives',
-    href: 'https://github.com/waj334/sigo/blob/development/docs/language-and-directives.md',
+    slug: 'language-and-directives',
   },
   {
     title: 'Debugging Guide',
-    href: 'https://github.com/waj334/sigo/blob/development/docs/debugging.md',
+    slug: 'debugging',
   },
   {
     title: 'AI Coding Agents (MCP)',
-    href: 'https://github.com/waj334/sigo/blob/development/docs/ai-agents.md',
+    slug: 'ai-agents',
   },
 ];

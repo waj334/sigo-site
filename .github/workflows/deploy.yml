@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +31,17 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Sync board catalog from waj334/board
+        run: npm run sync:boards
+
+      - name: Sync documentation from waj334/sigo
+        run: npm run sync:docs
+
+      - name: Sync release catalog from waj334/sigo
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run sync:releases
 
       - name: Run unit tests
         run: npx ng test --watch=false
