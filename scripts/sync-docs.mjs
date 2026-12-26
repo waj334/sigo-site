@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCS_CATALOG } from '../src/app/data/docs-catalog.ts';
@@ -8,17 +8,32 @@ const projectRoot = resolve(__dirname, '..');
 const outputPath = resolve(projectRoot, 'src/app/data/docs.generated.ts');
 const localDocsDir = resolve(projectRoot, '../sigo/docs');
 
-async function loadDoc(doc) {
-  const preferLocal = process.env.SIGO_DOCS_LOCAL === '1';
-  if (!preferLocal) {
+async function fetchWithRetry(url, attempts = 4) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
     try {
-      const res = await fetch(doc.rawUrl, {
+      const res = await fetch(url, {
         headers: { 'User-Agent': 'sigo-site-sync' },
       });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status} ${res.statusText}`);
       }
-      const text = await res.text();
+      return await res.text();
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts) {
+        await new Promise((r) => setTimeout(r, 1000 * i));
+      }
+    }
+  }
+  throw lastErr;
+}
+
+async function loadDoc(doc) {
+  const preferLocal = process.env.SIGO_DOCS_LOCAL === '1';
+  if (!preferLocal) {
+    try {
+      const text = await fetchWithRetry(doc.rawUrl);
       console.log(`Fetched ${doc.file} from ${doc.rawUrl}`);
       return text;
     } catch (err) {
@@ -27,15 +42,24 @@ async function loadDoc(doc) {
       );
     }
   }
-  const localPath = resolve(localDocsDir, doc.file);
-  const text = await readFile(localPath, 'utf8');
-  console.log(`Loaded ${doc.file} from ${localPath}`);
-  return text;
+  try {
+    const localPath = resolve(localDocsDir, doc.file);
+    const text = await readFile(localPath, 'utf8');
+    console.log(`Loaded ${doc.file} from ${localPath}`);
+    return text;
+  } catch {
+    return null;
+  }
 }
 
 const docsBySlug = {};
 for (const doc of DOCS_CATALOG) {
   const markdown = await loadDoc(doc);
+  if (markdown === null) {
+    await access(outputPath);
+    console.warn(`Could not load ${doc.file}; keeping existing src/app/data/docs.generated.ts snapshot.`);
+    process.exit(0);
+  }
   if (!markdown.trim()) {
     throw new Error(`Loaded empty markdown for ${doc.file}; aborting sync.`);
   }

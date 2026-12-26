@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -24,14 +24,30 @@ function githubHeaders() {
   return headers;
 }
 
+async function fetchWithRetry(url, options = {}, attempts = 4) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, options);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} ${res.statusText}`);
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts) {
+        await new Promise((r) => setTimeout(r, 1000 * i));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 async function loadGoVersion() {
   try {
-    const res = await fetch(SIGO_RELEASE_WORKFLOW_URL, {
+    const res = await fetchWithRetry(SIGO_RELEASE_WORKFLOW_URL, {
       headers: { 'User-Agent': 'sigo-site-sync' },
     });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
     return parseGoVersionFromWorkflow(await res.text());
   } catch (err) {
     console.warn(
@@ -47,19 +63,22 @@ async function loadGoVersion() {
 
 async function loadReleases() {
   try {
-    const res = await fetch(SIGO_RELEASES_API_URL, { headers: githubHeaders() });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} ${res.statusText}`);
-    }
+    const res = await fetchWithRetry(SIGO_RELEASES_API_URL, { headers: githubHeaders() });
     const payload = await res.json();
-    return Array.isArray(payload) ? payload : [];
+    return Array.isArray(payload) ? payload : null;
   } catch (err) {
-    console.warn(`Could not fetch GitHub releases (${err.message}); writing empty release state`);
-    return [];
+    console.warn(`Could not fetch GitHub releases (${err.message})`);
+    return null;
   }
 }
 
 const [goVersion, releases] = await Promise.all([loadGoVersion(), loadReleases()]);
+if (releases === null) {
+  await access(outputPath);
+  console.warn('Keeping existing src/app/data/releases.generated.ts snapshot.');
+  process.exit(0);
+}
+
 const catalog = parseGitHubReleases(releases, goVersion);
 
 const fileContent = `// Auto-generated from https://github.com/waj334/sigo/releases and release.yml
