@@ -1,6 +1,7 @@
 import { access, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeSitemap } from './write-sitemap.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
@@ -535,3 +536,4 @@ export const GENERATED_EXAMPLES: ExampleEntry[] = ${JSON.stringify(examples, nul
 
 await writeFile(outputPath, fileContent, 'utf8');
 console.log(`Wrote ${examples.length} examples to src/app/data/examples.generated.ts`);
+await writeSitemap(examples.map((e) => e.id));

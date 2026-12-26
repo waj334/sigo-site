@@ -160,7 +160,7 @@ export class ExamplesPage implements OnInit, OnDestroy {
         this.seo.update({
           title: requestedId
             ? `${chosen.title} — SiGo Examples`
-            : 'Examples Browser — SiGo Bare-Metal Go Compiler',
+            : 'Examples — SiGo Bare-Metal Go Compiler',
           description: requestedId
             ? chosen.description
             : `Browse ${this.allExamples.length} bare-metal Go firmware examples for ARM Cortex-M, RISC-V, and Xtensa—including QEMU goroutines, dual-core AMP/SMP, USB, displays, Wi-Fi, and BLE.`,

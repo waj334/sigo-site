@@ -2,42 +2,12 @@ import { access, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DOCS_CATALOG } from '../src/app/data/docs-catalog.ts';
+import { writeSitemap } from './write-sitemap.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, '..');
 const outputPath = resolve(projectRoot, 'src/app/data/docs.generated.ts');
-const sitemapPath = resolve(projectRoot, 'public/sitemap.xml');
 const localDocsDir = resolve(projectRoot, '../sigo/docs');
-const SITE_ORIGIN = 'https://si-go.dev';
-
-function buildSitemapXml(lastmod) {
-  const urls = [
-    { loc: `${SITE_ORIGIN}/`, changefreq: 'weekly', priority: '1.0' },
-    { loc: `${SITE_ORIGIN}/examples`, changefreq: 'weekly', priority: '0.9' },
-    ...DOCS_CATALOG.map((doc) => ({
-      loc: `${SITE_ORIGIN}/docs/${doc.slug}`,
-      changefreq: 'weekly',
-      priority: doc.slug === 'index' || doc.slug === 'quickstart' ? '0.9' : '0.8',
-    })),
-  ];
-
-  const entries = urls
-    .map(
-      (u) => `  <url>
-    <loc>${u.loc}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`,
-    )
-    .join('\n');
-
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${entries}
-</urlset>
-`;
-}
 
 async function fetchWithRetry(url, attempts = 4) {
   let lastErr;
@@ -83,9 +53,7 @@ async function loadDoc(doc) {
   }
 }
 
-const today = new Date().toISOString().slice(0, 10);
-await writeFile(sitemapPath, buildSitemapXml(today), 'utf8');
-console.log(`Wrote sitemap (${DOCS_CATALOG.length + 2} URLs) to public/sitemap.xml`);
+await writeSitemap();
 
 const docsBySlug = {};
 for (const doc of DOCS_CATALOG) {

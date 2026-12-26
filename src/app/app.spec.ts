@@ -61,7 +61,8 @@ describe('App', () => {
     fixture.detectChanges();
 
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.examples-title')?.textContent).toContain('Examples Browser');
+    expect(el.querySelector('.examples-title')?.textContent?.trim()).toBe('Examples');
+    expect(el.querySelector('.examples-subtitle')).toBeNull();
     expect(el.querySelector('.example-detail-title')?.textContent).toContain('RP2350');
     expect(el.querySelectorAll('.example-file-tab').length).toBeGreaterThan(2);
     expect(el.querySelectorAll('.example-code-line').length).toBeGreaterThan(0);
