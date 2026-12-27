@@ -72,6 +72,14 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Reference for SiGo compiler directives, type-checked inline assembly, volatile MMIO, interrupt handlers, stack sizing, linker scripts, and stdlib support.',
   ),
   makeDoc(
+    'memory-management',
+    'memory-management.md',
+    'Manual Memory Management',
+    'Memory Management',
+    'storage',
+    'Deterministic zero-GC-pause firmware with scoped bump arenas (arena), ownership-typed manual memory (mem.Box, Slice, Chan, Map), --gc=none, and -tags memcheck.',
+  ),
+  makeDoc(
     'debugging',
     'debugging.md',
     'Debugging',
