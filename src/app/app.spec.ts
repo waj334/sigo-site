@@ -359,4 +359,30 @@ describe('releases parser', () => {
       'https://example.com/sigo-nightly-linux-amd64.tar.gz.sha256',
     );
   });
+
+  it('prefers newer asset updated_at over stale published_at for rolling nightly releases', () => {
+    const catalog = parseGitHubReleases(
+      [
+        {
+          tag_name: 'nightly',
+          name: 'Nightly (2026-12-27 · d2f177c)',
+          prerelease: true,
+          published_at: '2026-12-26T01:30:02Z',
+          created_at: '2026-12-27T08:15:53Z',
+          html_url: 'https://github.com/waj334/sigo/releases/tag/nightly',
+          assets: [
+            {
+              name: 'sigo-nightly-linux-amd64.tar.gz',
+              size: 120_000_000,
+              browser_download_url: 'https://example.com/sigo-nightly-linux-amd64.tar.gz',
+              updated_at: '2026-12-27T11:20:22Z',
+            },
+          ],
+        },
+      ],
+      '1.27',
+    );
+
+    expect(catalog.latestNightly?.publishedAt).toBe('2026-12-27T11:20:22Z');
+  });
 });

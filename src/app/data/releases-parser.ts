@@ -43,6 +43,8 @@ export interface GitHubReleaseAssetPayload {
   name: string;
   size: number;
   browser_download_url: string;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface GitHubReleasePayload {
@@ -152,6 +154,29 @@ function matchAssetPlatform(filename: string): HostPlatformId | null {
   return null;
 }
 
+function resolvePublishedAt(release: GitHubReleasePayload): string {
+  const candidates: Array<string | null | undefined> = [
+    release.published_at,
+    release.created_at,
+  ];
+  for (const asset of release.assets ?? []) {
+    candidates.push(asset.updated_at, asset.created_at);
+  }
+  let best = '';
+  let bestMs = -Infinity;
+  for (const value of candidates) {
+    if (!value) {
+      continue;
+    }
+    const ms = Date.parse(value);
+    if (!Number.isNaN(ms) && ms > bestMs) {
+      bestMs = ms;
+      best = value;
+    }
+  }
+  return best || release.published_at || release.created_at || '';
+}
+
 function toReleaseChannel(
   release: GitHubReleasePayload,
   defaultGoVersion: string,
@@ -186,7 +211,7 @@ function toReleaseChannel(
   return {
     tag: release.tag_name,
     name: release.name?.trim() || release.tag_name,
-    publishedAt: release.published_at || release.created_at || '',
+    publishedAt: resolvePublishedAt(release),
     htmlUrl: release.html_url,
     prerelease: Boolean(release.prerelease),
     goVersion: extractGoVersionFromBody(release.body, defaultGoVersion),
