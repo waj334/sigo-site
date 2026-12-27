@@ -77,7 +77,7 @@ html {
   --mat-sys-headline-large-font: var(--font-display);
 
   /* Component token refinements */
-  --mat-toolbar-container-background-color: rgba(7, 12, 17, 0.84);
+  --mat-toolbar-container-background-color: rgba(7, 12, 17, 0.96);
   --mat-toolbar-container-text-color: var(--text);
   --mat-card-outlined-container-color: rgba(16, 27, 39, 0.86);
   --mat-card-outlined-outline-color: var(--border);
@@ -109,10 +109,7 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(920px 520px at 14% -4%, rgba(101, 207, 236, 0.14), transparent 62%),
-    radial-gradient(760px 460px at 88% 4%, rgba(223, 195, 123, 0.1), transparent 60%),
-    linear-gradient(180deg, #070c11 0%, #091119 48%, #070c11 100%);
+  background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -141,10 +138,17 @@ pre {
   pointer-events: none;
   z-index: 0;
   background-image:
-    linear-gradient(rgba(101, 207, 236, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(101, 207, 236, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);
+    radial-gradient(920px 520px at 14% -4%, rgba(101, 207, 236, 0.14), transparent 62%),
+    radial-gradient(760px 460px at 88% 4%, rgba(223, 195, 123, 0.1), transparent 60%),
+    linear-gradient(rgba(101, 207, 236, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(101, 207, 236, 0.028) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    48px 48px,
+    48px 48px;
+  transform: translateZ(0);
+  contain: strict;
 }
 
 .page-shell {
@@ -171,8 +175,8 @@ pre {
   min-height: 68px;
   padding: 0;
   overflow-x: clip;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  transform: translateZ(0);
+  contain: layout style;
   border-bottom: 1px solid rgba(101, 207, 236, 0.14);
 }
 
@@ -1652,6 +1656,8 @@ pre {
 .docs-toc-inner {
   position: sticky;
   top: 86px;
+  transform: translateZ(0);
+  contain: layout style;
 }
 
 .docs-sidebar-inner {
@@ -1661,8 +1667,7 @@ pre {
   padding: 16px 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: rgba(12, 20, 29, 0.72);
-  backdrop-filter: blur(10px);
+  background: var(--bg-elevated);
 }
 
 .docs-sidebar-heading,
@@ -1803,9 +1808,10 @@ pre {
 
 .docs-article-card.mat-mdc-card {
   padding: 36px 40px;
-  background: rgba(12, 20, 29, 0.86);
+  background: var(--bg-elevated);
   border-color: var(--border);
-  box-shadow: var(--shadow-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+  contain: layout style;
 }
 
 /* Rendered Markdown prose */
@@ -1967,6 +1973,7 @@ pre {
   border: 1px solid var(--border);
   background: var(--bg-code);
   overflow: hidden;
+  contain: layout style paint;
 }
 
 .doc-code-head {
@@ -2032,7 +2039,8 @@ pre {
   overflow-x: auto;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: rgba(8, 16, 24, 0.65);
+  background: #081018;
+  contain: layout style paint;
 }
 
 .doc-table {

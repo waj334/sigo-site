@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   OnDestroy,
   OnInit,
@@ -33,6 +34,7 @@ import { HOME_SEO, SeoService } from '../../data/seo';
   ],
   selector: 'app-docs-page',
   templateUrl: './docs.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocsPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
@@ -86,9 +88,8 @@ export class DocsPage implements OnInit, OnDestroy {
       void this.refreshDocFromGitHub(doc);
 
       const frag = this.route.snapshot.fragment;
-      if (frag) {
-        this.scrollToHeading(frag);
-      } else if (
+      if (
+        !frag &&
         typeof window !== 'undefined' &&
         typeof window.scrollTo === 'function' &&
         !(typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent))
@@ -128,9 +129,10 @@ export class DocsPage implements OnInit, OnDestroy {
       if (!res.ok) {
         return;
       }
-      const markdown = await res.text();
-      if (markdown.trim() && markdown !== this.docsContent()[doc.slug]) {
-        this.docsContent.update((current) => ({ ...current, [doc.slug]: markdown }));
+      const markdown = (await res.text()).replace(/\r\n/g, '\n');
+      const current = (this.docsContent()[doc.slug] ?? '').replace(/\r\n/g, '\n');
+      if (markdown.trim() && markdown.trimEnd() !== current.trimEnd()) {
+        this.docsContent.update((map) => ({ ...map, [doc.slug]: markdown }));
       }
     } catch {
       // Keep build-time snapshot when offline or aborted.
@@ -173,23 +175,29 @@ export class DocsPage implements OnInit, OnDestroy {
       event.preventDefault();
       const id = anchorLink.dataset['docAnchor'];
       if (id) {
-        void this.router.navigate([], {
-          relativeTo: this.route,
-          fragment: id,
-          replaceUrl: false,
-        });
-        this.scrollToHeading(id);
+        if (this.route.snapshot.fragment === id) {
+          this.scrollToHeading(id);
+        } else {
+          void this.router.navigate([], {
+            relativeTo: this.route,
+            fragment: id,
+            replaceUrl: false,
+          });
+        }
       }
     }
   }
 
   protected jumpToHeading(event: Event, id: string): void {
     event.preventDefault();
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      fragment: id,
-    });
-    this.scrollToHeading(id);
+    if (this.route.snapshot.fragment === id) {
+      this.scrollToHeading(id);
+    } else {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        fragment: id,
+      });
+    }
   }
 
   private scrollToHeading(id: string): void {
