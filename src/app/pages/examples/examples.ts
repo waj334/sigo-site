@@ -150,10 +150,18 @@ export class ExamplesPage implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe((params) => {
       const requestedId = params.get('id');
-      const match = requestedId
+      const exactMatch = requestedId
         ? this.allExamples.find((e) => e.id === requestedId)
-        : this.allExamples[0];
-      const chosen = match ?? this.allExamples[0];
+        : undefined;
+      const prefixMatch =
+        !exactMatch && requestedId
+          ? this.allExamples.find((e) => e.id.startsWith(`${requestedId}/`))
+          : undefined;
+      if (prefixMatch && requestedId) {
+        const lastSegment = requestedId.split('/').pop() ?? '';
+        this.searchQuery.set(lastSegment);
+      }
+      const chosen = exactMatch ?? prefixMatch ?? this.allExamples[0];
       if (chosen) {
         this.selectedId.set(chosen.id);
         this.selectedFileIndex.set(0);

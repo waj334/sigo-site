@@ -170,6 +170,19 @@ export class DocsPage implements OnInit, OnDestroy {
       return;
     }
 
+    const appLink = target.closest<HTMLAnchorElement>('a[data-app-route]');
+    if (appLink) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      const routePath = appLink.dataset['appRoute'];
+      if (routePath) {
+        void this.router.navigateByUrl(routePath);
+      }
+      return;
+    }
+
     const anchorLink = target.closest<HTMLAnchorElement>('a[data-doc-anchor]');
     if (anchorLink) {
       event.preventDefault();

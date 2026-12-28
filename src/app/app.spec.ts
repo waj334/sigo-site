@@ -252,7 +252,7 @@ describe('renderDocMarkdown', () => {
 
 ## Intro
 
-See [Flashing](flashing.md#qspi-loader) and [Examples](../examples).
+See [Flashing](flashing.md#qspi-loader), [Examples](../examples), [Memory Safety](../examples/qemu/mps2an500/memory-safety), [RP2350](../examples/raspberrypi/rp2350/README.md), and [Makefile](../Makefile).
 
 \`\`\`go
 package main
@@ -266,7 +266,14 @@ func tick() {}
     expect(rendered.toc).toEqual([{ id: 'intro', text: 'Intro', level: 2 }]);
     expect(rendered.html).toContain('data-doc-slug="flashing"');
     expect(rendered.html).toContain('data-doc-fragment="qspi-loader"');
-    expect(rendered.html).toContain('https://github.com/waj334/sigo/tree/development/examples');
+    expect(rendered.html).toContain('href="/examples" data-app-route="/examples"');
+    expect(rendered.html).toContain(
+      'href="/examples/qemu/mps2an500/memory-safety" data-app-route="/examples/qemu/mps2an500/memory-safety"',
+    );
+    expect(rendered.html).toContain(
+      'href="/examples/raspberrypi/rp2350" data-app-route="/examples/raspberrypi/rp2350"',
+    );
+    expect(rendered.html).toContain('https://github.com/waj334/sigo/tree/development/Makefile');
     expect(rendered.html).toContain('tok-kw');
     expect(rendered.html).toContain('tok-dir');
     expect(rendered.codeBlocks).toHaveLength(1);

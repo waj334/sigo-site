@@ -384,7 +384,20 @@ function resolveHref(href: string): {
   }
 
   if (cleanPath.startsWith('../')) {
-    const repoPath = cleanPath.replace(/^\.\.\//, '');
+    const repoPath = cleanPath.replace(/^\.\.\//, '').replace(/\/+$/, '');
+    if (repoPath === 'examples' || repoPath.startsWith('examples/')) {
+      const subPath = repoPath === 'examples'
+        ? ''
+        : repoPath
+            .slice('examples/'.length)
+            .replace(/\/[^/]+\.[A-Za-z0-9]+$/, '')
+            .replace(/\/+$/, '');
+      const route = subPath ? `/examples/${subPath}` : '/examples';
+      return {
+        href: route,
+        attrs: ` data-app-route="${escapeHtml(route)}"`,
+      };
+    }
     const isFile = /\.[A-Za-z0-9]+$/.test(repoPath);
     const base = isFile ? SIGO_REPO_BLOB_BASE : SIGO_REPO_TREE_BASE;
     const fragSuffix = fragment ? `#${fragment}` : '';
