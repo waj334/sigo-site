@@ -80,6 +80,14 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Deterministic zero-GC-pause firmware with scoped bump arenas (arena), ownership-typed manual memory (mem.Box, Slice, Chan, Map), --gc=none, and -tags memcheck.',
   ),
   makeDoc(
+    'memory-safety',
+    'memory-safety.md',
+    'Compile-Time Memory Safety',
+    'Memory Safety',
+    'verified_user',
+    'Compile-time ownership and borrow checking (--safety=check|strict), mem.Ref/Mut borrows, //sigo:affine and //sigo:drop RAII, receiver mutability, lifetimes, and the zero-GC safe/* stdlib.',
+  ),
+  makeDoc(
     'debugging',
     'debugging.md',
     'Debugging',

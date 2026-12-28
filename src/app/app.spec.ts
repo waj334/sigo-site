@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { parseBoardsReadme } from './data/boards-parser';
+import { DOCS_CATALOG } from './data/docs-catalog';
 import { renderDocMarkdown } from './data/docs-markdown';
 import { filterExamples } from './data/examples-model';
 import { GENERATED_EXAMPLES } from './data/examples.generated';
@@ -47,9 +48,22 @@ describe('App', () => {
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.doc-prose h1')?.textContent).toContain('Getting Started');
-    expect(el.querySelectorAll('.docs-nav-item').length).toBe(6);
+    expect(el.querySelectorAll('.docs-nav-item').length).toBe(DOCS_CATALOG.length);
     expect(el.querySelectorAll('.doc-code-block').length).toBeGreaterThan(0);
     expect(el.querySelectorAll('.docs-toc-list a').length).toBeGreaterThan(0);
+  });
+
+  it('should render the memory-safety documentation page', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/docs/memory-safety');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.doc-prose h1')?.textContent).toContain('Compile-Time Memory Safety');
+    expect(el.querySelectorAll('.doc-code-block').length).toBeGreaterThan(0);
   });
 
   it('should navigate to /examples and deep-link to a specific example', async () => {
