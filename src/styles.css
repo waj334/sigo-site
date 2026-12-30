@@ -243,9 +243,13 @@ pre {
   align-items: center;
 }
 
+.hero-grid > * {
+  min-width: 0;
+}
+
 .hero-title {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 4.6vw, 3.75rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.75rem);
   line-height: 1.06;
   letter-spacing: -0.03em;
   margin: 0 0 20px;
@@ -589,6 +593,7 @@ pre {
 
 /* Interactive Code Window (MatCard + MatTabGroup) */
 .code-window.mat-mdc-card {
+  max-width: 100%;
   border-radius: var(--radius-lg);
   background: var(--bg-code);
   border-color: rgba(101, 207, 236, 0.26);
@@ -708,11 +713,17 @@ pre {
 }
 
 .code-run-cmd {
+  flex: 1;
+  min-width: 0;
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--aqua);
   overflow-x: auto;
   white-space: nowrap;
+}
+
+.code-footer-bar button {
+  flex-shrink: 0;
 }
 
 .code-run-cmd .prompt {
@@ -1505,7 +1516,7 @@ pre {
 /* Responsive */
 @media (max-width: 1080px) {
   .hero-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
 
@@ -1522,7 +1533,7 @@ pre {
   .download-grid,
   .goir-compare,
   .workflow-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .goir-arrow {
@@ -1550,8 +1561,12 @@ pre {
 }
 
 @media (max-width: 780px) {
+  .container {
+    padding: 0 16px;
+  }
+
   .hero {
-    padding: 46px 0 38px;
+    padding: 40px 0 38px;
   }
 
   .proof-strip,
@@ -1561,7 +1576,7 @@ pre {
   .boards-grid,
   .repos-grid,
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .spotlight-inner {
@@ -2185,7 +2200,7 @@ pre {
   }
 
   .docs-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .docs-sidebar {
@@ -2203,7 +2218,7 @@ pre {
   }
 
   .docs-pager {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2690,7 +2705,7 @@ pre {
 
 @media (max-width: 980px) {
   .examples-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .examples-sidebar {
