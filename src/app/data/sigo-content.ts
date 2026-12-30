@@ -226,6 +226,7 @@ flash:
 import (
 \t"asm"
 \t"asm/register"
+\t"fmt"
 
 \t_ "pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7x7/cm7"
 )
@@ -258,7 +259,8 @@ func fmaSqrt(a, b, acc float32) float32 {
 
 func main() {
 \tsum, diff := addSub(10, 3)
-\t_ = fmaSqrt(float32(sum), float32(diff), 1.0)
+\tmag := fmaSqrt(float32(sum), float32(diff), 1.0)
+\tfmt.Printf("sum=%d diff=%d mag=%.2f\\n", sum, diff, mag)
 }`,
     targetYaml: `cpu: stm32h747xi
 float: hardfp
@@ -279,6 +281,7 @@ import (
 \t"asm"
 \t"asm/register"
 \t"event"
+\t"fmt"
 
 \t"pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7"
 \t"pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7/reg/rcc"
@@ -303,7 +306,8 @@ func tim2ISR() {
 func sampleWorker() {
 \tfor {
 \t\ttick.Wait()
-\t\t_ = lut[tim.Tim2.Cnt.Load()&0xFF]
+\t\tsample := lut[tim.Tim2.Cnt.Load()&0xFF]
+\t\tfmt.Printf("sample=0x%02x\\n", sample)
 \t}
 }
 
