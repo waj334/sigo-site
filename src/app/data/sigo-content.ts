@@ -221,11 +221,13 @@ flash:
     description:
       'Named {{operand}} templates, Out/In/InOut constraints, early-clobber Reserve, explicit clobbers, and typed GPR/FPU register classes.',
     command: 'sigoc build -Oz -o firmware.elf .',
-    code: `package dsp
+    code: `package main
 
 import (
 \t"asm"
 \t"asm/register"
+
+\t_ "pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7x7/cm7"
 )
 
 // Named outputs, early-clobber Reserve, and CC clobber.
@@ -252,6 +254,11 @@ func fmaSqrt(a, b, acc float32) float32 {
 \t\tasm.In(register.T, b),
 \t)
 \treturn acc
+}
+
+func main() {
+\tsum, diff := addSub(10, 3)
+\t_ = fmaSqrt(float32(sum), float32(diff), 1.0)
 }`,
     targetYaml: `cpu: stm32h747xi
 float: hardfp
