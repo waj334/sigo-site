@@ -2583,6 +2583,9 @@ pre {
   align-items: stretch;
   gap: 2px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
   padding: 0 12px;
   background: rgba(16, 27, 39, 0.92);
   border-bottom: 1px solid var(--border);
@@ -2734,5 +2737,42 @@ pre {
   .code-caption-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Native touch-scrollable tab bars on mobile and touch devices */
+@media (max-width: 1080px), (hover: none) and (pointer: coarse) {
+  .mat-mdc-tab-header-pagination {
+    display: none !important;
+  }
+
+  .mat-mdc-tab-label-container {
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+
+  .mat-mdc-tab-label-container::-webkit-scrollbar,
+  .example-file-bar::-webkit-scrollbar,
+  .docs-mobile-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mat-mdc-tab-list {
+    transform: none !important;
+    flex: 1 0 auto;
+    min-width: max-content;
+  }
+
+  .mat-mdc-tab-labels {
+    flex: 1 0 auto;
+  }
+
+  .example-file-bar,
+  .docs-mobile-nav {
+    scrollbar-width: none;
   }
 }

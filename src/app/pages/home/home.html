@@ -47,9 +47,9 @@
                   height="56"
                 />
                 <p class="hero-mascot-text">
-                  <strong>One toolchain from code to chip:</strong>
-                  <code>sigoc</code> bundles Clang, LLD, target sysroots, QEMU testing, multi-probe
-                  flashing, goroutine-aware DAP/GDB debugging, and an MCP server for AI agents.
+                  <strong>One toolchain from code to chip:</strong>&#32;<code>sigoc</code> bundles
+                  Clang, LLD, target sysroots, QEMU testing, multi-probe flashing, goroutine-aware
+                  DAP/GDB debugging, and an MCP server for AI agents.
                 </p>
               </div>
             </mat-card>
@@ -60,6 +60,10 @@
         <div data-nosnippet>
         <mat-card appearance="outlined" class="code-window" aria-label="Interactive SiGo code examples">
           <mat-tab-group
+            appTabSwipe
+            [tabSwipeIndex]="activeExampleIndex()"
+            [tabSwipeCount]="codeExamples.length"
+            (tabSwipeIndexChange)="activeExampleIndex.set($event)"
             [selectedIndex]="activeExampleIndex()"
             (selectedIndexChange)="activeExampleIndex.set($event)"
           >
@@ -696,6 +700,10 @@
 
       <mat-card appearance="outlined" class="workflow-panel">
         <mat-tab-group
+          appTabSwipe
+          [tabSwipeIndex]="activeWorkflowIndex()"
+          [tabSwipeCount]="workflowTabs.length"
+          (tabSwipeIndexChange)="activeWorkflowIndex.set($event)"
           [selectedIndex]="activeWorkflowIndex()"
           (selectedIndexChange)="activeWorkflowIndex.set($event)"
         >

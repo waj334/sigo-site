@@ -10,6 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { TabSwipeDirective } from '../../directives/tab-swipe.directive';
 import { HOME_SEO, SeoService } from '../../data/seo';
 import {
   ARCH_FAMILIES,
@@ -238,6 +239,7 @@ const DEFAULT_VISIBLE_BOARDS = 12;
     MatTabsModule,
     MatTooltipModule,
     RouterLink,
+    TabSwipeDirective,
   ],
   selector: 'app-home-page',
   templateUrl: './home.html',

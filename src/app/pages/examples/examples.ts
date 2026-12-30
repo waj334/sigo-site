@@ -22,6 +22,7 @@ import {
   filterExamples,
 } from '../../data/examples-model';
 import { GENERATED_EXAMPLES } from '../../data/examples.generated';
+import { TabSwipeDirective } from '../../directives/tab-swipe.directive';
 import { HOME_SEO, SeoService } from '../../data/seo';
 
 export interface ExampleVendorGroup {
@@ -46,6 +47,7 @@ export interface HighlightedCodeLine {
     MatSnackBarModule,
     MatTooltipModule,
     RouterLink,
+    TabSwipeDirective,
   ],
   selector: 'app-examples-page',
   templateUrl: './examples.html',

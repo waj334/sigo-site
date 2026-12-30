@@ -203,7 +203,13 @@
               </button>
             </div>
 
-            <!-- File Tabs -->
+            <!-- File Tabs + Swipeable Body -->
+            <div
+              appTabSwipe
+              [tabSwipeIndex]="selectedFileIndex()"
+              [tabSwipeCount]="ex.files.length"
+              (tabSwipeIndexChange)="selectFile($event)"
+            >
             <div class="example-file-bar" role="tablist" aria-label="Example source files">
               @for (file of ex.files; track file.path; let idx = $index) {
                 <button
@@ -259,6 +265,7 @@
                 </div>
               }
             }
+            </div>
           </mat-card>
         }
       </section>
