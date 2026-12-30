@@ -273,7 +273,10 @@ import (
 \t"asm/register"
 \t"event"
 
+\t"pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7"
+\t"pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7/reg/rcc"
 \ttim "pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7/reg/tim2_3_4_5"
+\t_ "pkg.si-go.dev/chip/arm/cortexm/platform/st/stm32h7x7/cm7"
 )
 
 var tick event.Event
@@ -282,7 +285,7 @@ var tick event.Event
 //sigo:align 32
 var lut = [256]uint32{0x01, 0x02, 0x04}
 
-//sigo:interrupt TIM2_IRQHandler
+//sigo:interrupt Tim2Handler
 func tim2ISR() {
 \ttim.Tim2.Sr.ClearUif()
 \tasm.Inline("dsb sy", asm.Clobber(register.Memory))
@@ -300,6 +303,17 @@ func sampleWorker() {
 func main() {
 \t// Launches sampleWorker with its requested 8 KB stack.
 \tgo sampleWorker()
+
+\t// Enable TIM2 clock, configure 1 kHz update tick, and start the timer.
+\trcc.Rcc.Apb1lenr.SetTim2en(true)
+\ttim.Tim2.Psc.SetPsc(63)   // 64 MHz HSI -> 1 MHz tick
+\ttim.Tim2.Arr.Store(999)   // 1 kHz update interrupt
+\ttim.Tim2.Egr.SetUg()      // latch PSC and ARR
+\ttim.Tim2.Sr.ClearUif()
+\ttim.Tim2.Dier.SetUie(true)
+\tstm32h7.IrqTim2.Enable()
+\ttim.Tim2.Cr1.SetCen(true)
+
 \tselect {}
 }`,
     targetYaml: `cpu: stm32h747xi
