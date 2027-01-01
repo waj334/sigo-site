@@ -77,7 +77,7 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Native C Interoperability & CGo',
     'C Interop & CGo',
     'integration_instructions',
-    'Clang-backed import "C/..." header imports and unified import "C" CGo, exact struct/union/bitfield layouts, LLVM bitcode inlining, variadics, //export, --safety=strict noescape borrows, cModules, and sigoc lsp.',
+    'Clang-backed import "C/..." header imports and unified import "C" CGo, exact struct/union/bitfield layouts, LLVM bitcode inlining, variadics, //export, --safety=strict noescape borrows, modules.C, and sigoc lsp.',
   ),
   makeDoc(
     'memory-management',
