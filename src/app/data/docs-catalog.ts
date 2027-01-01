@@ -72,6 +72,14 @@ export const DOCS_CATALOG: DocEntryMeta[] = [
     'Reference for SiGo compiler directives, type-checked inline assembly, volatile MMIO, interrupt handlers, stack sizing, linker scripts, and stdlib support.',
   ),
   makeDoc(
+    'c-interop',
+    'c-interop.md',
+    'Native C Interoperability & CGo',
+    'C Interop & CGo',
+    'integration_instructions',
+    'Clang-backed import "C/..." header imports and unified import "C" CGo, exact struct/union/bitfield layouts, LLVM bitcode inlining, variadics, //export, --safety=strict noescape borrows, cModules, and sigoc lsp.',
+  ),
+  makeDoc(
     'memory-management',
     'memory-management.md',
     'Manual Memory Management',

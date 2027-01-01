@@ -66,6 +66,19 @@ describe('App', () => {
     expect(el.querySelectorAll('.doc-code-block').length).toBeGreaterThan(0);
   });
 
+  it('should render the c-interop documentation page', async () => {
+    const router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(App);
+    await router.navigateByUrl('/docs/c-interop');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.doc-prose h1')?.textContent).toContain('Native C Interoperability & CGo');
+    expect(el.querySelectorAll('.doc-code-block').length).toBeGreaterThan(0);
+  });
+
   it('should navigate to /examples and deep-link to a specific example', async () => {
     const router = TestBed.inject(Router);
     const fixture = TestBed.createComponent(App);
